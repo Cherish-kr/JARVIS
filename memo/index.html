@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#02090d" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
   <title>J.A.R.V.I.S. // 메모장 & 시청기록</title>
   <script src="../common.js"></script>
   <style>
@@ -13,6 +16,7 @@
       --cyan: #00f0ff;
       --cyan-mid: #00b8cc;
       --cyan-dim: rgba(0, 240, 255, 0.22);
+      --cyan-soft: rgba(0, 240, 255, 0.08);
       --cyan-glow: rgba(0, 240, 255, 0.45);
       --red: #ff2a4b;
       --red-dim: rgba(255, 42, 75, 0.22);
@@ -41,437 +45,149 @@
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #031016; }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 4px; }
 
-    /* 공통 HUD 버튼 */
     .hud-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--cyan-dim);
-      border-radius: 8px;
-      color: var(--cyan);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.18s ease;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim);
+      border-radius: 8px; color: var(--cyan); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.18s ease; white-space: nowrap;
     }
-    .hud-btn:hover:not(:disabled) {
-      background: rgba(0, 240, 255, 0.18);
-      border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
-      transform: translateY(-1px);
-    }
+    .hud-btn:hover:not(:disabled) { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan-dim); transform: translateY(-1px); }
     .hud-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .hud-btn.primary {
-      background: rgba(0, 240, 255, 0.22);
-      border-color: var(--cyan);
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-    }
-    .hud-btn.unsaved {
-      border-color: var(--amber);
-      color: var(--amber);
-      background: rgba(255, 184, 0, 0.14);
-      box-shadow: 0 0 12px rgba(255, 184, 0, 0.3);
-    }
-    .hud-btn.danger {
-      color: var(--red);
-      border-color: var(--red-dim);
-      background: rgba(255, 42, 75, 0.08);
-    }
-    .hud-btn.danger:hover:not(:disabled) {
-      background: rgba(255, 42, 75, 0.2);
-      border-color: var(--red);
-      box-shadow: 0 0 14px rgba(255, 42, 75, 0.35);
-    }
+    .hud-btn.primary { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; }
+    .hud-btn.unsaved { border-color: var(--amber); color: var(--amber); background: rgba(255, 184, 0, 0.14); }
+    .hud-btn.danger { color: var(--red); border-color: var(--red-dim); background: rgba(255, 42, 75, 0.08); }
     .hud-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
     .hud-btn.icon-only { padding: 5px 8px; }
 
     .hud-input, .hud-select {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--cyan-dim);
-      border-radius: 7px;
-      color: var(--text);
-      padding: 8px 11px;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--cyan-dim);
+      border-radius: 7px; color: var(--text); padding: 8px 11px;
+      font-size: 13px; font-family: inherit; outline: none;
     }
-    .hud-input:focus, .hud-select:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
-    }
+    .hud-input:focus, .hud-select:focus { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-dim); }
 
-    /* 상단 바 */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 20px;
-      background: rgba(2, 12, 18, 0.92);
-      border-bottom: 1px solid var(--cyan-dim);
+      position: sticky; top: 0; z-index: 100; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 20px;
+      background: rgba(2, 12, 18, 0.92); border-bottom: 1px solid var(--cyan-dim);
       backdrop-filter: blur(10px);
     }
-    .top-left { display: flex; align-items: center; gap: 12px; }
-    .page-title {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--cyan);
-      text-shadow: 0 0 10px var(--cyan-glow);
-    }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .page-title { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
     .mini-timer-pill {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: 20px;
-      background: rgba(0, 240, 255, 0.14);
-      border: 1px solid var(--cyan);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
+      display: none; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px;
+      background: var(--cyan-soft); border: 1px solid var(--cyan); color: #fff;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
     }
     .mini-timer-pill.active { display: inline-flex; }
+    .offline-pill {
+      display: none; padding: 3px 9px; border-radius: 99px; font-family: var(--font-mono);
+      font-size: 11px; border: 1px solid var(--amber); color: var(--amber); background: rgba(255, 184, 0, 0.12);
+    }
+    .offline-pill.show { display: inline-block; }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* 레이아웃 */
     .workspace {
-      max-width: 1420px;
-      margin: 18px auto 36px;
-      padding: 0 18px;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 18px;
-      align-items: start;
+      max-width: 1420px; margin: 18px auto 36px; padding: 0 18px;
+      display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start;
     }
-    @media (max-width: 900px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
 
-    /* HUD 카드 */
     .hud-card {
-      position: relative;
-      background: var(--bg-panel);
-      border: 1px solid var(--cyan-dim);
-      border-radius: 12px;
-      padding: 16px;
-      backdrop-filter: blur(8px);
+      position: relative; background: var(--bg-panel); border: 1px solid var(--cyan-dim);
+      border-radius: 12px; padding: 16px; backdrop-filter: blur(8px);
       box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.04), 0 8px 30px rgba(0, 0, 0, 0.55);
     }
-    .hud-card::before, .hud-card::after {
-      content: '';
-      position: absolute;
-      width: 14px; height: 14px;
-      pointer-events: none;
-    }
-    .hud-card::before {
-      top: -1px; left: -1px;
-      border-top: 2px solid var(--cyan);
-      border-left: 2px solid var(--cyan);
-      border-radius: 12px 0 0 0;
-    }
-    .hud-card::after {
-      bottom: -1px; right: -1px;
-      border-bottom: 2px solid var(--cyan);
-      border-right: 2px solid var(--cyan);
-      border-radius: 0 0 12px 0;
-    }
+    .hud-card::before, .hud-card::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+    .hud-card::before { top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); border-radius: 12px 0 0 0; }
+    .hud-card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); border-radius: 0 0 12px 0; }
 
-    /* 사이드바 */
     .folder-pinned {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--cyan-dim);
-      background: rgba(0, 240, 255, 0.07);
-      cursor: pointer;
-      margin-bottom: 14px;
-      transition: all 0.18s;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 9px; border: 1px solid var(--cyan-dim);
+      background: var(--cyan-soft); cursor: pointer; margin-bottom: 14px; transition: all 0.18s;
     }
-    .folder-pinned:hover, .folder-pinned.active {
-      border-color: var(--cyan);
-      background: rgba(0, 240, 255, 0.18);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
-    }
+    .folder-pinned:hover, .folder-pinned.active { border-color: var(--cyan); background: rgba(0, 240, 255, 0.18); }
     .folder-pinned strong { font-size: 13px; color: #fff; }
     .folder-pinned span { font-size: 11px; color: var(--cyan); font-family: var(--font-mono); }
 
-    .sidebar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-dim);
-    }
-    .memo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-      max-height: 520px;
-      overflow-y: auto;
-      padding-right: 3px;
-    }
+    .sidebar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+    .memo-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 520px; overflow-y: auto; padding-right: 3px; }
     .memo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 11px;
-      border-radius: 8px;
-      background: rgba(2, 12, 18, 0.65);
-      border: 1px solid rgba(0, 240, 255, 0.12);
-      cursor: pointer;
-      font-size: 13px;
-      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 8px; background: rgba(2, 12, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; font-size: 13px; transition: all 0.15s;
     }
-    .memo-item:hover { border-color: var(--cyan-mid); background: rgba(0, 240, 255, 0.08); }
-    .memo-item.active {
-      border-color: var(--cyan);
-      background: rgba(0, 240, 255, 0.16);
-      color: #fff;
-      font-weight: 600;
-    }
+    .memo-item:hover { border-color: var(--cyan-mid); background: var(--cyan-soft); }
+    .memo-item.active { border-color: var(--cyan); background: rgba(0, 240, 255, 0.16); color: #fff; font-weight: 600; }
     .memo-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* 에디터 상단 툴바 */
     .editor-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--cyan-dim);
     }
-    .file-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 180px;
-    }
-    .file-title-wrap input {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--cyan);
-      max-width: 280px;
-    }
+    .file-title-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; }
+    .file-title-wrap input { font-family: var(--font-mono); font-weight: 700; color: var(--cyan); max-width: 280px; }
     .view-toggle { display: flex; gap: 4px; }
     .view-btn {
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 6px;
-      border: 1px solid var(--cyan-dim);
-      background: rgba(0, 240, 255, 0.04);
-      color: var(--text-dim);
-      cursor: pointer;
+      padding: 5px 9px; font-size: 11px; font-weight: 600; border-radius: 6px;
+      border: 1px solid var(--cyan-dim); background: transparent; color: var(--text-dim); cursor: pointer;
     }
-    .view-btn.active {
-      background: rgba(0, 240, 255, 0.22);
-      border-color: var(--cyan);
-      color: #fff;
-    }
+    .view-btn.active { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; }
 
-    /* 분할 에디터 & 비주얼 프리뷰 */
-    .editor-panes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      min-height: 520px;
-    }
+    .editor-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 520px; }
     .editor-panes.mode-edit { grid-template-columns: 1fr; }
     .editor-panes.mode-edit .visual-pane { display: none; }
     .editor-panes.mode-visual { grid-template-columns: 1fr; }
     .editor-panes.mode-visual .raw-pane { display: none; }
-    @media (max-width: 900px) {
-      .editor-panes { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .editor-panes { grid-template-columns: 1fr; } }
 
-    .pane-box {
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-input);
-      border: 1px solid var(--cyan-dim);
-      border-radius: 10px;
-      overflow: hidden;
-    }
+    .pane-box { display: flex; flex-direction: column; background: var(--bg-input); border: 1px solid var(--cyan-dim); border-radius: 10px; overflow: hidden; }
     .pane-label {
-      padding: 7px 12px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--text-dim);
-      background: rgba(0, 240, 255, 0.06);
-      border-bottom: 1px solid rgba(0, 240, 255, 0.14);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 7px 12px; font-size: 11px; font-family: var(--font-mono); color: var(--text-dim);
+      background: var(--cyan-soft); border-bottom: 1px solid var(--cyan-dim);
+      display: flex; justify-content: space-between; align-items: center;
     }
     #memo-textarea {
-      flex: 1;
-      width: 100%;
-      min-height: 480px;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 14px;
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      line-height: 1.65;
-      resize: vertical;
-      outline: none;
+      flex: 1; width: 100%; min-height: 480px; background: transparent; border: none;
+      color: var(--text); padding: 14px; font-family: var(--font-mono);
+      font-size: 13.5px; line-height: 1.65; resize: vertical; outline: none;
     }
-    #memo-visual {
-      flex: 1;
-      min-height: 480px;
-      padding: 14px;
-      font-size: 14px;
-      line-height: 1.75;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-y: auto;
-    }
+    #memo-visual { flex: 1; min-height: 480px; padding: 14px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; overflow-y: auto; }
 
-    /* <button:(링크)> 비주얼 버튼 스타일 */
     .memo-link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 11px;
-      margin: 2px 3px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 140, 170, 0.25));
-      border: 1px solid var(--cyan);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      font-family: var(--font-mono);
-      cursor: pointer;
-      user-select: none;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
-      transition: all 0.16s ease;
-      vertical-align: middle;
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; margin: 2px 3px;
+      border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan);
+      color: #fff; font-size: 12.5px; font-weight: 600; font-family: var(--font-mono);
+      cursor: pointer; user-select: none; transition: all 0.16s ease; vertical-align: middle;
     }
-    .memo-link-btn:hover {
-      background: rgba(0, 240, 255, 0.32);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.55);
-      transform: translateY(-1px);
-    }
+    .memo-link-btn:hover { background: rgba(0, 240, 255, 0.3); transform: translateY(-1px); }
     .memo-link-edit {
-      display: inline-block;
-      min-width: 200px;
-      max-width: 100%;
-      padding: 3px 9px;
-      margin: 2px 3px;
-      border-radius: 7px;
-      background: #010a0f;
-      border: 1px solid var(--amber);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      outline: none;
-      box-shadow: 0 0 12px rgba(255, 184, 0, 0.4);
-      vertical-align: middle;
+      display: inline-block; min-width: 200px; max-width: 100%; padding: 3px 9px; margin: 2px 3px;
+      border-radius: 7px; background: #010a0f; border: 1px solid var(--amber); color: #fff;
+      font-family: var(--font-mono); font-size: 12.5px; outline: none; vertical-align: middle;
     }
 
-    /* ================= 시청·독서 기록 (기본 폴더) ================= */
-    .wl-add-grid {
-      display: grid;
-      grid-template-columns: 2fr 95px 105px 105px auto;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 780px) {
-      .wl-add-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .wl-filter-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    .wl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      max-height: 540px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+    .wl-add-grid { display: grid; grid-template-columns: 2fr 95px 105px 105px auto; gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 780px) { .wl-add-grid { grid-template-columns: 1fr 1fr; } }
+    .wl-filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .wl-list { display: flex; flex-direction: column; gap: 9px; max-height: 540px; overflow-y: auto; padding-right: 4px; }
     .wl-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 14px;
-      background: rgba(2, 12, 18, 0.72);
-      border: 1px solid rgba(0, 240, 255, 0.18);
-      border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; padding: 12px 14px; background: rgba(2, 12, 18, 0.72);
+      border: 1px solid var(--cyan-dim); border-radius: 10px;
     }
     .wl-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
-    .wl-status {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--cyan-dim);
-      color: var(--cyan);
-      flex-shrink: 0;
-    }
+    .wl-status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--cyan-dim); color: var(--cyan); flex-shrink: 0; }
     .wl-status.hold { border-color: var(--amber); color: var(--amber); }
     .wl-status.done { border-color: var(--green); color: var(--green); }
     .wl-title { font-size: 14px; font-weight: 700; color: #fff; }
-    .wl-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
-    .wl-chip {
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid var(--cyan-dim);
-      color: var(--cyan);
-      font-weight: 700;
-    }
-    .empty-msg {
-      text-align: center;
-      color: var(--text-dim);
-      font-size: 13px;
-      padding: 40px 12px;
-    }
-    #auth-wall {
-      display: none;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+    .wl-meta { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 13px; }
+    .wl-chip { padding: 4px 10px; border-radius: 6px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); color: var(--cyan); font-weight: 700; }
+    .empty-msg { text-align: center; color: var(--text-dim); font-size: 13px; padding: 40px 12px; }
+    #auth-wall { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 20px; }
   </style>
 </head>
 <body>
@@ -479,9 +195,7 @@
   <div id="auth-wall">
     <div class="hud-card" style="max-width:400px; text-align:center;">
       <div style="color:var(--cyan); font-weight:700; margin-bottom:10px;">🔒 로그인 필요</div>
-      <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">
-        먼저 메인 화면에서 GitHub 토큰으로 접속해 주세요.
-      </p>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">먼저 메인 화면에서 접속해 주세요.</p>
       <a href="../" class="hud-btn primary">메인으로 이동</a>
     </div>
   </div>
@@ -491,6 +205,7 @@
       <div class="top-left">
         <a href="../" class="hud-btn sm">← 홈</a>
         <div class="page-title">📝 메모장 & 시청기록</div>
+        <span id="offline-pill" class="offline-pill">오프라인 캐시</span>
         <span id="mini-timer-pill" class="mini-timer-pill">⏱ <span id="mini-timer-text">00:00</span></span>
       </div>
       <div class="top-actions">
@@ -498,12 +213,10 @@
         <button id="btn-redo" class="hud-btn sm" title="다시실행 (Ctrl+Y)">↷ 다시실행</button>
         <button id="btn-save" class="hud-btn sm primary" title="저장 (Ctrl+S)">💾 저장</button>
         <button id="btn-sync" class="hud-btn sm">↻ 새로고침</button>
-        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="hud-btn sm">✨ Gemini ↗</a>
       </div>
     </header>
 
     <main class="workspace">
-      <!-- 왼쪽 사이드바 -->
       <aside class="hud-card">
         <div id="folder-watchlist" class="folder-pinned">
           <strong>🎬 시청·독서 기록</strong>
@@ -518,15 +231,13 @@
         <div id="memo-list" class="memo-list"></div>
       </aside>
 
-      <!-- 오른쪽 작업 영역 -->
       <section class="hud-card">
-
         <!-- 1. TXT 메모장 뷰 -->
         <div id="view-memo" style="display:none;">
           <div class="editor-bar">
             <div class="file-title-wrap">
               <input id="memo-filename" class="hud-input" type="text" placeholder="파일명.txt" />
-              <button id="btn-insert-link" class="hud-btn sm" title="링크 버튼 문법 삽입">+ 링크 버튼</button>
+              <button id="btn-insert-link" class="hud-btn sm">+ 링크 버튼</button>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <div class="view-toggle">
@@ -546,7 +257,7 @@
                 <span>문법: <button:https://주소></span>
               </div>
               <textarea id="memo-textarea" placeholder="메모 내용을 입력하세요...
-링크 버튼 예시: <button:https://gemini.google.com>"></textarea>
+링크 버튼 예시: <button:https://github.com>"></textarea>
             </div>
             <div class="pane-box visual-pane">
               <div class="pane-label">
@@ -567,9 +278,7 @@
         <!-- 3. 시청·독서 기록 기본 폴더 뷰 -->
         <div id="view-watchlist" style="display:none;">
           <div class="editor-bar">
-            <div style="font-size:15px; font-weight:700; color:var(--cyan);">
-              🎬 어디까지 봤는지 기록 (기본 폴더)
-            </div>
+            <div style="font-size:15px; font-weight:700; color:var(--cyan);">🎬 어디까지 봤는지 기록 (기본 폴더)</div>
             <span style="font-size:12px; color:var(--text-dim);">[제목] [화] [시간] 단위로 관리</span>
           </div>
 
@@ -595,7 +304,6 @@
 
           <div id="wl-list" class="wl-list"></div>
         </div>
-
       </section>
     </main>
   </div>
@@ -606,10 +314,11 @@
 
       const LINK_BTN_REGEX = /<button:([^>\n]+)>/gi;
 
-      let activeSection = 'watchlist'; // 'watchlist' | 'memo'
-      let memoFiles = [];              // [{ name, path, sha }]
-      let currentMemo = null;          // { name, path, sha, content, isNew }
-      let watchlist = [];              // [{ id, title, ep, time, status, updatedAt }]
+      let activeSection = 'watchlist';
+      let memoFiles = [];
+      let currentMemo = null;
+      let watchlist = [];
+      let wlSha = null;
       let wlFilter = 'all';
       let dirty = false;
 
@@ -617,13 +326,13 @@
       const wlHistory = Jarvis.createHistory(50);
       let inputDebounce = null;
 
-      /* ================= 초기화 ================= */
       function init() {
         if (!Jarvis.auth.get()) {
           document.getElementById('auth-wall').style.display = 'flex';
           return;
         }
         document.getElementById('app-view').style.display = 'block';
+        Jarvis.guard.bind(() => dirty, saveCurrent);
         bindEvents();
         startMiniTimerSync();
         syncAll();
@@ -635,18 +344,14 @@
         const tick = () => {
           const st = Jarvis.timer.getState();
           const rem = Jarvis.timer.getRemainingMs();
-          if (st.running && rem > 0) {
-            pill.classList.add('active');
-            txt.textContent = Jarvis.timer.formatMs(rem);
-          } else {
-            pill.classList.remove('active');
-          }
+          const active = st.running && rem > 0;
+          pill.classList.toggle('active', active);
+          if (active) txt.textContent = Jarvis.timer.formatMs(rem);
         };
         tick();
         setInterval(tick, 500);
       }
 
-      /* ================= 동기화 ================= */
       async function syncAll() {
         const btn = document.getElementById('btn-sync');
         btn.disabled = true;
@@ -657,6 +362,9 @@
             Jarvis.gh.getJson('notes/watchlist.json', [])
           ]);
 
+          wlSha = wlRes.sha || null;
+          document.getElementById('offline-pill').classList.toggle('show', Boolean(wlRes.fromCache || Jarvis.gh.isOffline()));
+
           memoFiles = dirItems
             .filter((f) => f.type === 'file' && f.name.endsWith('.txt'))
             .sort((a, b) => a.name.localeCompare(b.name));
@@ -665,15 +373,14 @@
           wlHistory.reset(JSON.stringify(watchlist));
 
           renderSidebar();
-          if (activeSection === 'watchlist') {
-            showWatchlist();
-          } else if (currentMemo && !currentMemo.isNew) {
+          if (activeSection === 'watchlist') showWatchlist();
+          else if (currentMemo && !currentMemo.isNew) {
             const exists = memoFiles.find((f) => f.path === currentMemo.path);
-            if (exists) await openMemo(exists);
+            if (exists) await openMemo(exists, true);
             else showEmpty();
           }
           setDirty(false);
-          Jarvis.ui.toast('메모장 동기화 완료', 'success');
+          Jarvis.ui.toast(wlRes.fromCache ? '오프라인 캐시 기록을 불러왔습니다.' : '메모장 동기화 완료', wlRes.fromCache ? 'warn' : 'success');
         } catch (err) {
           Jarvis.ui.toast('불러오기 오류: ' + err.message, 'error');
         } finally {
@@ -696,11 +403,9 @@
         document.getElementById('btn-redo').disabled = !h.canRedo();
       }
 
-      /* ================= 사이드바 렌더링 ================= */
       function renderSidebar() {
         document.getElementById('wl-count').textContent = `${watchlist.length}개`;
         document.getElementById('folder-watchlist').classList.toggle('active', activeSection === 'watchlist');
-
         const q = document.getElementById('memo-search').value.trim().toLowerCase();
         const filtered = memoFiles.filter((f) => f.name.toLowerCase().includes(q));
         const listEl = document.getElementById('memo-list');
@@ -711,23 +416,17 @@
         }
         listEl.innerHTML = filtered.map((f) => {
           const isActive = activeSection === 'memo' && currentMemo && currentMemo.path === f.path;
-          return `
-            <div class="memo-item ${isActive ? 'active' : ''}" data-path="${Jarvis.ui.escapeHtml(f.path)}">
-              <span class="name">📄 ${Jarvis.ui.escapeHtml(f.name)}</span>
-            </div>
-          `;
+          return `<div class="memo-item ${isActive ? 'active' : ''}" data-path="${Jarvis.ui.escapeHtml(f.path)}">
+            <span class="name">📄 ${Jarvis.ui.escapeHtml(f.name)}</span></div>`;
         }).join('');
       }
 
-      /* ================= 뷰 전환 ================= */
       function showWatchlist() {
         activeSection = 'watchlist';
         document.getElementById('view-watchlist').style.display = 'block';
         document.getElementById('view-memo').style.display = 'none';
         document.getElementById('view-empty').style.display = 'none';
-        renderSidebar();
-        renderWatchlist();
-        updateUndoButtons();
+        renderSidebar(); renderWatchlist(); updateUndoButtons();
       }
 
       function showEmpty() {
@@ -736,8 +435,7 @@
         document.getElementById('view-watchlist').style.display = 'none';
         document.getElementById('view-memo').style.display = 'none';
         document.getElementById('view-empty').style.display = 'block';
-        renderSidebar();
-        updateUndoButtons();
+        renderSidebar(); updateUndoButtons();
       }
 
       function showMemoEditor() {
@@ -747,24 +445,24 @@
         document.getElementById('view-memo').style.display = 'block';
         document.getElementById('memo-filename').value = currentMemo.name;
         document.getElementById('memo-textarea').value = currentMemo.content;
-        renderVisualMemo();
-        renderSidebar();
-        updateUndoButtons();
+        renderVisualMemo(); renderSidebar(); updateUndoButtons();
       }
 
-      /* ================= TXT 메모 열기 / 생성 / 저장 / 삭제 ================= */
-      async function openMemo(fileItem) {
-        if (dirty && !confirm('저장하지 않은 변경사항이 있습니다. 이동할까요?')) return;
+      async function confirmLeaveIfDirty() {
+        if (!dirty) return true;
+        const wantSave = confirm('저장하지 않은 변경사항이 있습니다.\n[확인] 저장 후 이동  /  [취소] 저장하지 않고 이동');
+        if (wantSave) {
+          try { await saveCurrent(); } catch (_) { return false; }
+        }
+        return true;
+      }
+
+      async function openMemo(fileItem, skipConfirm = false) {
+        if (!skipConfirm && !(await confirmLeaveIfDirty())) return;
         try {
           const file = await Jarvis.gh.getFile(fileItem.path);
           if (!file) return Jarvis.ui.toast('파일을 찾을 수 없습니다.', 'error');
-          currentMemo = {
-            name: file.name,
-            path: file.path,
-            sha: file.sha,
-            content: file.content,
-            isNew: false
-          };
+          currentMemo = { name: file.name, path: file.path, sha: file.sha, content: file.content, isNew: false };
           memoHistory.reset(currentMemo.content);
           setDirty(false);
           showMemoEditor();
@@ -773,16 +471,10 @@
         }
       }
 
-      function createNewMemo() {
-        if (dirty && !confirm('저장하지 않은 변경사항이 있습니다. 새 메모를 만들까요?')) return;
+      async function createNewMemo() {
+        if (!(await confirmLeaveIfDirty())) return;
         const defaultName = `memo_${new Date().toISOString().slice(0, 10)}.txt`;
-        currentMemo = {
-          name: defaultName,
-          path: 'notes/' + defaultName,
-          sha: null,
-          content: '',
-          isNew: true
-        };
+        currentMemo = { name: defaultName, path: 'notes/' + defaultName, sha: null, content: '', isNew: true };
         memoHistory.reset('');
         setDirty(true);
         showMemoEditor();
@@ -801,7 +493,8 @@
         btn.disabled = true;
         try {
           if (activeSection === 'watchlist') {
-            await Jarvis.gh.putJson('notes/watchlist.json', watchlist, 'Jarvis: 시청·독서 기록 저장');
+            const saved = await Jarvis.gh.putJson('notes/watchlist.json', watchlist, 'Jarvis: 시청·독서 기록 저장', wlSha);
+            wlSha = saved.sha;
             setDirty(false);
             Jarvis.ui.toast('시청·독서 기록이 저장되었습니다.', 'success');
             return;
@@ -814,10 +507,8 @@
           const renamed = !currentMemo.isNew && currentMemo.path !== newPath;
 
           const saved = await Jarvis.gh.putFile(
-            newPath,
-            content,
-            `Jarvis: 메모 저장 (${newName})`,
-            renamed ? null : currentMemo.sha
+            newPath, content, `Jarvis: 메모 저장 (${newName})`,
+            renamed || currentMemo.isNew ? null : currentMemo.sha
           );
 
           if (renamed) {
@@ -828,15 +519,14 @@
           document.getElementById('memo-filename').value = newName;
 
           const dirItems = await Jarvis.gh.listDir('notes');
-          memoFiles = dirItems
-            .filter((f) => f.type === 'file' && f.name.endsWith('.txt'))
-            .sort((a, b) => a.name.localeCompare(b.name));
+          memoFiles = dirItems.filter((f) => f.type === 'file' && f.name.endsWith('.txt')).sort((a, b) => a.name.localeCompare(b.name));
 
           setDirty(false);
           renderSidebar();
           Jarvis.ui.toast(`'${newName}' 저장 완료`, 'success');
         } catch (err) {
           Jarvis.ui.toast('저장 실패: ' + err.message, 'error');
+          throw err;
         } finally {
           btn.disabled = false;
         }
@@ -847,12 +537,7 @@
         if (!confirm(`'${currentMemo.name}' 메모를 삭제할까요? (48시간 동안 휴지통에 보관됩니다)`)) return;
         try {
           if (!currentMemo.isNew) {
-            await Jarvis.trash.add({
-              type: 'memo',
-              title: currentMemo.name,
-              path: currentMemo.path,
-              content: document.getElementById('memo-textarea').value
-            }, 'trash.json');
+            await Jarvis.trash.add({ type: 'memo', title: currentMemo.name, path: currentMemo.path, content: document.getElementById('memo-textarea').value }, 'trash.json');
             await Jarvis.gh.deleteFile(currentMemo.path, `Jarvis: 메모 삭제 (${currentMemo.name})`, currentMemo.sha);
             memoFiles = memoFiles.filter((f) => f.path !== currentMemo.path);
           }
@@ -864,7 +549,6 @@
         }
       }
 
-      /* ================= <button:(링크)> 비주얼 렌더링 & 1클릭 수정 / 더블클릭 이동 ================= */
       function normalizeLink(raw) {
         let s = String(raw || '').trim();
         if (s.startsWith('(') && s.endsWith(')')) s = s.slice(1, -1).trim();
@@ -877,22 +561,16 @@
         container.innerHTML = '';
 
         const regex = new RegExp(LINK_BTN_REGEX.source, 'gi');
-        let lastIdx = 0;
-        let match;
-        let btnIdx = 0;
+        let lastIdx = 0, match, btnIdx = 0;
 
         while ((match = regex.exec(text)) !== null) {
-          if (match.index > lastIdx) {
-            container.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
-          }
+          if (match.index > lastIdx) container.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
           const rawInside = match[1];
           const cleanUrl = normalizeLink(rawInside);
           const myIdx = btnIdx++;
 
           const btn = document.createElement('span');
           btn.className = 'memo-link-btn';
-          btn.dataset.btnIdx = String(myIdx);
-          btn.dataset.rawInside = rawInside;
           btn.title = '한 번 클릭: 주소 수정 | 더블클릭: 링크 열기';
           btn.textContent = `🔗 ${cleanUrl || '링크 입력'}`;
           attachLinkButtonHandlers(btn, myIdx, rawInside);
@@ -900,15 +578,11 @@
           container.appendChild(btn);
           lastIdx = regex.lastIndex;
         }
-
-        if (lastIdx < text.length) {
-          container.appendChild(document.createTextNode(text.slice(lastIdx)));
-        }
+        if (lastIdx < text.length) container.appendChild(document.createTextNode(text.slice(lastIdx)));
       }
 
       function attachLinkButtonHandlers(btnEl, targetIdx, rawInside) {
         let clickTimer = null;
-
         btnEl.addEventListener('click', (e) => {
           e.preventDefault();
           if (clickTimer) clearTimeout(clickTimer);
@@ -917,15 +591,11 @@
             openInlineLinkEditor(btnEl, targetIdx, normalizeLink(rawInside));
           }, 230);
         });
-
         btnEl.addEventListener('dblclick', (e) => {
           e.preventDefault();
-          if (clickTimer) {
-            clearTimeout(clickTimer);
-            clickTimer = null;
-          }
+          if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
           let url = normalizeLink(rawInside);
-          if (!url) return Jarvis.ui.toast('링크 주소가 비어 있습니다. 한 번 클릭해서 수정하세요.', 'warn');
+          if (!url) return Jarvis.ui.toast('링크 주소가 비어 있습니다.', 'warn');
           if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
           window.open(url, '_blank', 'noopener,noreferrer');
         });
@@ -936,36 +606,24 @@
         input.type = 'text';
         input.className = 'memo-link-edit';
         input.value = currentUrl;
-        input.placeholder = 'https://...';
         btnEl.replaceWith(input);
-        input.focus();
-        input.select();
+        input.focus(); input.select();
 
         let committed = false;
         const commit = (cancel = false) => {
           if (committed) return;
           committed = true;
-          if (cancel) {
-            renderVisualMemo();
-            return;
-          }
+          if (cancel) { renderVisualMemo(); return; }
           const nextVal = input.value.trim();
           const ta = document.getElementById('memo-textarea');
           let count = 0;
           const updated = ta.value.replace(new RegExp(LINK_BTN_REGEX.source, 'gi'), (full) => {
-            if (count++ === targetIdx) {
-              return nextVal ? `<button:${nextVal}>` : '';
-            }
+            if (count++ === targetIdx) return nextVal ? `<button:${nextVal}>` : '';
             return full;
           });
-          if (updated !== ta.value) {
-            ta.value = updated;
-            memoHistory.push(updated);
-            setDirty(true);
-          }
+          if (updated !== ta.value) { ta.value = updated; memoHistory.push(updated); setDirty(true); }
           renderVisualMemo();
         };
-
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); commit(false); }
           if (e.key === 'Escape') { e.preventDefault(); commit(true); }
@@ -973,26 +631,14 @@
         input.addEventListener('blur', () => commit(false));
       }
 
-      /* ================= 시청·독서 기록 렌더링 & 동작 ================= */
-      function pushWlHistory() {
-        wlHistory.push(JSON.stringify(watchlist));
-        setDirty(true);
-      }
+      function pushWlHistory() { wlHistory.push(JSON.stringify(watchlist)); setDirty(true); }
 
       function renderWatchlist() {
         const listEl = document.getElementById('wl-list');
         const q = document.getElementById('wl-search').value.trim().toLowerCase();
-        const filtered = watchlist.filter((it) => {
-          if (wlFilter !== 'all' && it.status !== wlFilter) return false;
-          return (it.title || '').toLowerCase().includes(q);
-        });
-
+        const filtered = watchlist.filter((it) => (wlFilter === 'all' || it.status === wlFilter) && (it.title || '').toLowerCase().includes(q));
         document.getElementById('wl-count').textContent = `${watchlist.length}개`;
-
-        if (!filtered.length) {
-          listEl.innerHTML = '<div class="empty-msg">등록된 시청·독서 기록이 없습니다.</div>';
-          return;
-        }
+        if (!filtered.length) { listEl.innerHTML = '<div class="empty-msg">등록된 시청·독서 기록이 없습니다.</div>'; return; }
 
         const statusText = { watching: '보는 중', hold: '보류', done: '완결' };
         listEl.innerHTML = filtered.map((it) => `
@@ -1002,47 +648,39 @@
               <span class="wl-title">${Jarvis.ui.escapeHtml(it.title)}</span>
             </div>
             <div class="wl-meta">
-              <button class="hud-btn sm icon-only" data-action="ep-dec" title="-1화">-</button>
+              <button class="hud-btn sm icon-only" data-action="ep-dec">-</button>
               <span class="wl-chip">${Jarvis.ui.escapeHtml(it.ep)}화</span>
-              <button class="hud-btn sm primary icon-only" data-action="ep-inc" title="+1화">+1</button>
+              <button class="hud-btn sm primary icon-only" data-action="ep-inc">+1</button>
               <span class="wl-chip" style="color:var(--text);">⏱ ${Jarvis.ui.escapeHtml(it.time || '-')}</span>
-              <button class="hud-btn sm icon-only" data-action="edit" title="수정">✏</button>
-              <button class="hud-btn sm danger icon-only" data-action="delete" title="삭제">✕</button>
+              <button class="hud-btn sm icon-only" data-action="edit">✏</button>
+              <button class="hud-btn sm danger icon-only" data-action="delete">✕</button>
             </div>
           </div>
         `).join('');
       }
 
-      /* ================= 이벤트 바인딩 ================= */
       function bindEvents() {
         document.getElementById('btn-sync').addEventListener('click', syncAll);
-        document.getElementById('btn-save').addEventListener('click', saveCurrent);
+        document.getElementById('btn-save').addEventListener('click', () => saveCurrent().catch(() => {}));
         document.getElementById('btn-new-memo').addEventListener('click', createNewMemo);
         document.getElementById('btn-delete-memo').addEventListener('click', deleteCurrentMemo);
-        document.getElementById('folder-watchlist').addEventListener('click', () => {
-          if (activeSection === 'memo' && dirty && !confirm('저장하지 않은 메모 변경사항이 있습니다. 이동할까요?')) return;
-          setDirty(false);
-          showWatchlist();
+        document.getElementById('folder-watchlist').addEventListener('click', async () => {
+          if (activeSection === 'memo' && !(await confirmLeaveIfDirty())) return;
+          setDirty(false); showWatchlist();
         });
 
         document.getElementById('memo-search').addEventListener('input', renderSidebar);
         document.getElementById('memo-list').addEventListener('click', (e) => {
-          const item = e.target.closest('.memo-item');
-          if (!item) return;
+          const item = e.target.closest('.memo-item'); if (!item) return;
           const found = memoFiles.find((f) => f.path === item.dataset.path);
           if (found) openMemo(found);
         });
 
-        // 에디터 입력 & Undo/Redo
         const ta = document.getElementById('memo-textarea');
         ta.addEventListener('input', () => {
-          setDirty(true);
-          renderVisualMemo();
+          setDirty(true); renderVisualMemo();
           clearTimeout(inputDebounce);
-          inputDebounce = setTimeout(() => {
-            memoHistory.push(ta.value);
-            updateUndoButtons();
-          }, 350);
+          inputDebounce = setTimeout(() => { memoHistory.push(ta.value); updateUndoButtons(); }, 350);
         });
         document.getElementById('memo-filename').addEventListener('input', () => setDirty(true));
 
@@ -1050,14 +688,10 @@
           const url = prompt('버튼으로 넣을 링크 주소를 입력하세요:', 'https://');
           if (!url || !url.trim()) return;
           const token = `<button:${url.trim()}>`;
-          const start = ta.selectionStart || 0;
-          const end = ta.selectionEnd || 0;
-          ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
-          ta.focus();
-          ta.selectionStart = ta.selectionEnd = start + token.length;
-          memoHistory.push(ta.value);
-          setDirty(true);
-          renderVisualMemo();
+          const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+          ta.value = ta.value.slice(0, s) + token + ta.value.slice(e);
+          ta.focus(); ta.selectionStart = ta.selectionEnd = s + token.length;
+          memoHistory.push(ta.value); setDirty(true); renderVisualMemo();
         });
 
         document.getElementById('btn-download-txt').addEventListener('click', () => {
@@ -1066,11 +700,9 @@
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = sanitizeFilename(document.getElementById('memo-filename').value);
-          a.click();
-          URL.revokeObjectURL(a.href);
+          a.click(); URL.revokeObjectURL(a.href);
         });
 
-        // 분할/편집/비주얼 토글
         document.querySelectorAll('[data-vmode]').forEach((btn) => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('[data-vmode]').forEach((b) => b.classList.remove('active'));
@@ -1082,111 +714,63 @@
           });
         });
 
-        // Undo / Redo 버튼
         document.getElementById('btn-undo').addEventListener('click', () => {
-          if (activeSection === 'watchlist') {
-            const prev = wlHistory.undo();
-            if (prev !== null) { watchlist = JSON.parse(prev); setDirty(true); renderWatchlist(); }
-          } else {
-            const prev = memoHistory.undo();
-            if (prev !== null) { ta.value = prev; setDirty(true); renderVisualMemo(); }
-          }
+          if (activeSection === 'watchlist') { const prev = wlHistory.undo(); if (prev !== null) { watchlist = JSON.parse(prev); setDirty(true); renderWatchlist(); } }
+          else { const prev = memoHistory.undo(); if (prev !== null) { ta.value = prev; setDirty(true); renderVisualMemo(); } }
         });
         document.getElementById('btn-redo').addEventListener('click', () => {
-          if (activeSection === 'watchlist') {
-            const next = wlHistory.redo();
-            if (next !== null) { watchlist = JSON.parse(next); setDirty(true); renderWatchlist(); }
-          } else {
-            const next = memoHistory.redo();
-            if (next !== null) { ta.value = next; setDirty(true); renderVisualMemo(); }
-          }
+          if (activeSection === 'watchlist') { const next = wlHistory.redo(); if (next !== null) { watchlist = JSON.parse(next); setDirty(true); renderWatchlist(); } }
+          else { const next = memoHistory.redo(); if (next !== null) { ta.value = next; setDirty(true); renderVisualMemo(); } }
         });
 
-        // 단축키
         document.addEventListener('keydown', (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            saveCurrent();
-          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && document.activeElement !== ta) {
-            e.preventDefault();
-            document.getElementById('btn-undo').click();
-          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && document.activeElement !== ta) {
-            e.preventDefault();
-            document.getElementById('btn-redo').click();
-          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrent().catch(() => {}); }
+          else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && document.activeElement !== ta) { e.preventDefault(); document.getElementById('btn-undo').click(); }
+          else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && document.activeElement !== ta) { e.preventDefault(); document.getElementById('btn-redo').click(); }
         });
 
-        // 시청·독서 기록 추가
         document.getElementById('wl-add-btn').addEventListener('click', () => {
           const title = document.getElementById('wl-in-title').value.trim();
           const ep = Number(document.getElementById('wl-in-ep').value) || 0;
           const time = document.getElementById('wl-in-time').value.trim() || '-';
           const status = document.getElementById('wl-in-status').value;
           if (!title) return Jarvis.ui.toast('제목을 입력해 주세요.', 'warn');
-
           watchlist.unshift({ id: 'wl_' + Date.now(), title, ep, time, status, updatedAt: Date.now() });
           document.getElementById('wl-in-title').value = '';
           document.getElementById('wl-in-time').value = '';
-          pushWlHistory();
-          renderWatchlist();
+          pushWlHistory(); renderWatchlist();
         });
 
         document.getElementById('wl-search').addEventListener('input', renderWatchlist);
         document.querySelectorAll('[data-wl-filter]').forEach((btn) => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('[data-wl-filter]').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            wlFilter = btn.dataset.wlFilter;
-            renderWatchlist();
+            btn.classList.add('active'); wlFilter = btn.dataset.wlFilter; renderWatchlist();
           });
         });
 
-        // 시청·독서 기록 버튼 동작
         document.getElementById('wl-list').addEventListener('click', async (e) => {
-          const row = e.target.closest('.wl-row');
-          if (!row) return;
-          const idx = watchlist.findIndex((it) => it.id === row.dataset.id);
-          if (idx === -1) return;
+          const row = e.target.closest('.wl-row'); if (!row) return;
+          const idx = watchlist.findIndex((it) => it.id === row.dataset.id); if (idx === -1) return;
           const act = e.target.dataset.action;
 
-          if (act === 'ep-inc') {
-            watchlist[idx].ep = (Number(watchlist[idx].ep) || 0) + 1;
-            watchlist[idx].updatedAt = Date.now();
-            pushWlHistory();
-            renderWatchlist();
-          } else if (act === 'ep-dec') {
-            watchlist[idx].ep = Math.max(0, (Number(watchlist[idx].ep) || 0) - 1);
-            watchlist[idx].updatedAt = Date.now();
-            pushWlHistory();
-            renderWatchlist();
-          } else if (act === 'edit') {
-            const newTitle = prompt('제목 수정:', watchlist[idx].title);
-            if (newTitle === null || !newTitle.trim()) return;
-            const newEp = prompt('화수 수정 (숫자):', String(watchlist[idx].ep));
-            if (newEp === null) return;
-            const newTime = prompt('시간 수정 (예: 14:22):', watchlist[idx].time || '-');
-            if (newTime === null) return;
-            const newStatus = prompt('상태 입력 (watching / hold / done):', watchlist[idx].status || 'watching');
-            watchlist[idx].title = newTitle.trim();
-            watchlist[idx].ep = Number(newEp) || 0;
-            watchlist[idx].time = newTime.trim() || '-';
-            if (['watching', 'hold', 'done'].includes((newStatus || '').trim())) {
-              watchlist[idx].status = newStatus.trim();
-            }
-            watchlist[idx].updatedAt = Date.now();
-            pushWlHistory();
-            renderWatchlist();
+          if (act === 'ep-inc') { watchlist[idx].ep = (Number(watchlist[idx].ep) || 0) + 1; watchlist[idx].updatedAt = Date.now(); pushWlHistory(); renderWatchlist(); }
+          else if (act === 'ep-dec') { watchlist[idx].ep = Math.max(0, (Number(watchlist[idx].ep) || 0) - 1); watchlist[idx].updatedAt = Date.now(); pushWlHistory(); renderWatchlist(); }
+          else if (act === 'edit') {
+            const nt = prompt('제목 수정:', watchlist[idx].title); if (nt === null || !nt.trim()) return;
+            const ne = prompt('화수 수정 (숫자):', String(watchlist[idx].ep)); if (ne === null) return;
+            const ntm = prompt('시간 수정 (예: 14:22):', watchlist[idx].time || '-'); if (ntm === null) return;
+            const ns = prompt('상태 입력 (watching / hold / done):', watchlist[idx].status || 'watching');
+            watchlist[idx].title = nt.trim(); watchlist[idx].ep = Number(ne) || 0; watchlist[idx].time = ntm.trim() || '-';
+            if (['watching', 'hold', 'done'].includes((ns || '').trim())) watchlist[idx].status = ns.trim();
+            watchlist[idx].updatedAt = Date.now(); pushWlHistory(); renderWatchlist();
           } else if (act === 'delete') {
-            const [removed] = watchlist.splice(idx, 1);
-            pushWlHistory();
-            renderWatchlist();
-            await Jarvis.trash.add({
-              type: 'watchlist',
-              title: `${removed.title} (${removed.ep}화)`,
-              content: removed
-            }, 'trash.json');
-            await saveCurrent();
-            Jarvis.ui.toast('시청·독서 기록이 휴지통(48시간 보관)으로 이동했습니다.', 'info');
+            const [removed] = watchlist.splice(idx, 1); pushWlHistory(); renderWatchlist();
+            try {
+              await Jarvis.trash.add({ type: 'watchlist', title: `${removed.title} (${removed.ep}화)`, content: removed }, 'trash.json');
+              await saveCurrent();
+              Jarvis.ui.toast('휴지통(48시간 보관)으로 이동했습니다.', 'info');
+            } catch (_) {}
           }
         });
       }
