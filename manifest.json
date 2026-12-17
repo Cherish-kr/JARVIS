@@ -1,0 +1,41 @@
+{
+  "name": "J.A.R.V.I.S. // 자비스.alpha",
+  "short_name": "J.A.R.V.I.S.",
+  "description": "Serverless Personal Tactical HUD",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#02090d",
+  "theme_color": "#02090d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "할 일 & 달력",
+      "short_name": "할 일",
+      "url": "./todo/"
+    },
+    {
+      "name": "메모장 & 시청기록",
+      "short_name": "메모장",
+      "url": "./memo/"
+    },
+    {
+      "name": "HTML 실행기",
+      "short_name": "HTML",
+      "url": "./sandbox/"
+    },
+    {
+      "name": "메모장2",
+      "short_name": "메모장2",
+      "url": "./secret/"
+    }
+  ]
+}
