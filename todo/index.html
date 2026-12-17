@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg-deep: #020a0d;
-      --bg-panel: rgba(5, 22, 30, 0.84);
-      --bg-input: rgba(2, 12, 18, 0.9);
+      --bg-panel: rgba(5, 22, 30, 0.86);
+      --bg-input: rgba(2, 12, 18, 0.92);
       --cyan: #00f0ff;
       --cyan-mid: #00b8cc;
       --cyan-dim: rgba(0, 240, 255, 0.22);
@@ -30,14 +30,13 @@
       min-height: 100vh;
       background-color: var(--bg-deep);
       background-image:
-        radial-gradient(circle at 50% 20%, rgba(0, 240, 255, 0.1), transparent 55%),
+        radial-gradient(circle at 25% 20%, rgba(0, 240, 255, 0.1), transparent 50%),
         linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
       background-size: 100% 100%, 36px 36px, 36px 36px;
       color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.5;
-      padding-bottom: 40px;
     }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -45,35 +44,1868 @@
     ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
 
+    /* 공통 HUD 버튼 */
     .hud-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--cyan-dim); border-radius: 8px;
-      color: var(--cyan); font-size: 13px; font-weight: 600;
-      cursor: pointer; text-decoration: none; transition: all 0.18s ease; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      white-space: nowrap;
     }
     .hud-btn:hover:not(:disabled) {
-      background: rgba(0, 240, 255, 0.18); border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); transform: translateY(-1px);
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+      transform: translateY(-1px);
     }
     .hud-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .hud-btn.primary {
-      background: rgba(0, 240, 255, 0.22); border-color: var(--cyan);
-      color: #fff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .hud-btn.unsaved {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 184, 0, 0.14);
+      box-shadow: 0 0 12px rgba(255, 184, 0, 0.3);
     }
     .hud-btn.danger {
-      color: var(--red); border-color: var(--red-dim); background: rgba(255, 42, 75, 0.08);
+      color: var(--red);
+      border-color: var(--red-dim);
+      background: rgba(255, 42, 75, 0.08);
     }
     .hud-btn.danger:hover:not(:disabled) {
-      background: rgba(255, 42, 75, 0.2); border-color: var(--red);
+      background: rgba(255, 42, 75, 0.2);
+      border-color: var(--red);
       box-shadow: 0 0 14px rgba(255, 42, 75, 0.35);
     }
     .hud-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
     .hud-btn.icon-only { padding: 6px 9px; }
 
-    .hud-input, .hud-select {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--cyan-dim);
-      border-radius: 7px; color: var(--text); padding: 8px 11px;
-      font-size: 13px; font-family: inherit; outline: none;
+    .hud-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
     }
-    .hud-input:focus, .hud-
+    .hud-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    /* 상단 네비게이션 바 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(2, 12, 18, 0.92);
+      border-bottom: 1px solid var(--cyan-dim);
+      backdrop-filter: blur(10px);
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .page-title {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .mini-timer-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mini-timer-pill.active { display: inline-flex; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* 레이아웃 */
+    .container {
+      max-width: 1360px;
+      margin: 20px auto 40px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* HUD 카드 */
+    .hud-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.04), 0 8px 30px rgba(0, 0, 0, 0.55);
+    }
+    .hud-card::before, .hud-card::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .hud-card::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+      border-radius: 12px 0 0 0;
+    }
+    .hud-card::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      border-radius: 0 0 12px 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+    }
+
+    /* ================= 달력 ================= */
+    .cal-nav { display: flex; align-items: center; gap: 8px; }
+    .cal-month-label {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      min-width: 112px;
+      text-align: center;
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+    .cal-weekdays span:first-child { color: var(--red); }
+    .cal-weekdays span:last-child { color: var(--cyan); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      min-height: 76px;
+      padding: 6px;
+      border-radius: 8px;
+      background: rgba(2, 12, 18, 0.65);
+      border: 1px solid rgba(0, 240, 255, 0.12);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.16s ease;
+    }
+    .cal-cell:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .cal-cell.other-month { opacity: 0.32; }
+    .cal-cell.today {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.22);
+    }
+    .cal-cell.selected {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: #fff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+    }
+    .cal-day-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .cal-cell.sun .cal-day-num { color: var(--red); }
+    .cal-cell.sat .cal-day-num { color: var(--cyan); }
+
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 5px var(--cyan);
+    }
+    .cal-dot.daily { background: var(--cyan); }
+    .cal-dot.weekly { background: var(--green); box-shadow: 0 0 5px var(--green); }
+    .cal-dot.monthly { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+    .cal-dot.done { opacity: 0.3; box-shadow: none; }
+    .cal-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      align-self: flex-end;
+    }
+
+    /* ================= 할 일 패널 ================= */
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--cyan-dim);
+      background: rgba(0, 240, 255, 0.04);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .add-row .text-in { flex: 1; min-width: 170px; }
+    .add-row .date-in { width: 140px; }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      border-radius: 8px;
+    }
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--text-dim);
+      opacity: 0.6;
+    }
+    .todo-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .todo-badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--cyan-dim);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .todo-badge.daily { border-color: var(--cyan); color: var(--cyan); }
+    .todo-badge.weekly { border-color: var(--green); color: var(--green); }
+    .todo-badge.monthly { border-color: var(--amber); color: var(--amber); }
+
+    .todo-body { flex: 1; min-width: 0; }
+    .todo-text { display: block; font-size: 13px; word-break: break-word; }
+    .todo-date-sub { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
+
+    /* 루틴 설정 박스 */
+    .routine-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .routine-card {
+      padding: 12px;
+      background: rgba(2, 12, 18, 0.7);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+    }
+    .routine-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+      padding: 28px 10px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* 로그인 필요 안내 */
+    #auth-wall {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-wall">
+    <div class="hud-card" style="max-width:400px; text-align:center;">
+      <div class="card-title" style="margin-bottom:10px;">🔒 로그인 필요</div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">
+        먼저 메인 화면에서 GitHub 토큰으로 접속해 주세요.
+      </p>
+      <a href="/" class="hud-btn primary">메인으로 이동</a>
+    </div>
+  </div>
+
+  <div id="app-view" style="display:none;">
+    <header class="topbar">
+      <div class="top-left">
+        <a href="/" class="hud-btn sm">← 홈</a>
+        <div class="page-title">📋 할 일 & 달력</div>
+        <span id="mini-timer-pill" class="mini-timer-pill">⏱ <span id="mini-timer-text">00:00</span></span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-undo" class="hud-btn sm" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+        <button id="btn-redo" class="hud-btn sm" title="다시실행 (Ctrl+Y)">↷ 다시실행</button>
+        <button id="btn-save" class="hud-btn sm primary" title="저장 (Ctrl+S)">💾 저장</button>
+        <button id="btn-sync" class="hud-btn sm">↻ 새로고침</button>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="hud-btn sm">✨ Gemini ↗</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 왼쪽: 월간 달력 -->
+      <section class="hud-card">
+        <div class="card-header">
+          <div class="card-title">📅 월간 일정 달력</div>
+          <div class="cal-nav">
+            <button id="cal-prev" class="hud-btn sm">◀</button>
+            <span id="cal-month-label" class="cal-month-label">2026.12</span>
+            <button id="cal-next" class="hud-btn sm">▶</button>
+            <button id="cal-today" class="hud-btn sm primary">오늘</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+        <div class="legend">
+          <span><i class="cal-dot"></i> 단발/일간</span>
+          <span><i class="cal-dot weekly"></i> 주간 루틴</span>
+          <span><i class="cal-dot monthly"></i> 월간 루틴</span>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 할 일 목록 & 자동 루틴 -->
+      <section class="hud-card">
+        <div class="card-header">
+          <div class="card-title" id="panel-date-title">선택 날짜 일정</div>
+          <span id="todo-stats" style="font-size:12px; color:var(--text-dim); font-family:var(--font-mono);"></span>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="day">선택 날짜</button>
+          <button class="tab-btn" data-tab="all">전체 보기</button>
+          <button class="tab-btn" data-tab="undone">미완료만</button>
+          <button class="tab-btn" data-tab="routine">자동 루틴 (일/주/월)</button>
+        </div>
+
+        <!-- 할 일 목록 뷰 -->
+        <div id="view-todos">
+          <div class="add-row">
+            <input id="todo-input" class="hud-input text-in" type="text" placeholder="할 일을 입력하고 Enter 또는 추가..." />
+            <input id="todo-date-input" class="hud-input date-in" type="date" />
+            <button id="todo-add-btn" class="hud-btn primary">+ 추가</button>
+          </div>
+          <div id="todo-list" class="todo-list"></div>
+        </div>
+
+        <!-- 자동 생성 루틴 설정 뷰 -->
+        <div id="view-routine" class="routine-panel">
+          <p style="font-size:12px; color:var(--text-dim);">
+            접속하거나 새로고침할 때 날짜·주(월요일)·월이 바뀌었으면 아래 항목이 오늘 날짜에 자동으로 1개씩 생성됩니다.
+          </p>
+          <div class="routine-card">
+            <label style="color:var(--cyan);">하루에 1개 (일간 자동 생성)</label>
+            <input id="r-daily" class="hud-input" type="text" placeholder="예: 오늘 할 일 정리하기 (비워두면 생성 안 함)" />
+          </div>
+          <div class="routine-card">
+            <label style="color:var(--green);">일주일에 1개 (매주 월요일 기준 자동 생성)</label>
+            <input id="r-weekly" class="hud-input" type="text" placeholder="예: 주간 백업 및 계획 점검" />
+          </div>
+          <div class="routine-card">
+            <label style="color:var(--amber);">한 달에 1개 (매월 1일 기준 자동 생성)</label>
+            <input id="r-monthly" class="hud-input" type="text" placeholder="예: 월간 목표 및 정산 확인" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button id="btn-save-routine" class="hud-btn primary">루틴 저장 & 즉시 확인</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      const todayStr = toDateStr(new Date());
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth(); // 0-11
+      let selectedDate = todayStr;
+      let activeTab = 'day'; // 'day' | 'all' | 'undone' | 'routine'
+      let dirty = false;
+
+      let todoData = {
+        items: [],
+        routines: { daily: '', weekly: '', monthly: '' },
+        lastDaily: '',
+        lastWeekly: '',
+        lastMonthly: ''
+      };
+
+      const history = Jarvis.createHistory(60);
+
+      /* ================= 초기화 ================= */
+      function init() {
+        if (!Jarvis.auth.get()) {
+          document.getElementById('auth-wall').style.display = 'flex';
+          return;
+        }
+        document.getElementById('app-view').style.display = 'block';
+        document.getElementById('todo-date-input').value = selectedDate;
+
+        bindEvents();
+        startMiniTimerSync();
+        loadTodos();
+      }
+
+      function startMiniTimerSync() {
+        const pill = document.getElementById('mini-timer-pill');
+        const txt = document.getElementById('mini-timer-text');
+        const tick = () => {
+          const st = Jarvis.timer.getState();
+          const rem = Jarvis.timer.getRemainingMs();
+          if (st.running && rem > 0) {
+            pill.classList.add('active');
+            txt.textContent = Jarvis.timer.formatMs(rem);
+          } else {
+            pill.classList.remove('active');
+          }
+        };
+        tick();
+        setInterval(tick, 500);
+      }
+
+      /* ================= 데이터 로드 & 자동 루틴 ================= */
+      async function loadTodos() {
+        const btn = document.getElementById('btn-sync');
+        btn.disabled = true;
+        btn.textContent = '불러오는 중...';
+        try {
+          const { data } = await Jarvis.gh.getJson('todos.json', null);
+          if (data && typeof data === 'object') {
+            todoData = Object.assign(
+              { items: [], routines: { daily: '', weekly: '', monthly: '' }, lastDaily: '', lastWeekly: '', lastMonthly: '' },
+              data
+            );
+            if (!Array.isArray(todoData.items)) todoData.items = [];
+            todoData.items.forEach((it) => { if (!it.date) it.date = todayStr; });
+          }
+
+          const generated = checkAndGenerateRoutines();
+          if (generated) {
+            await Jarvis.gh.putJson('todos.json', todoData, 'Jarvis: 주기별 할 일 자동 생성');
+            Jarvis.ui.toast('주기별 자동 할 일이 생성되었습니다.', 'info');
+          }
+
+          history.reset(JSON.stringify(todoData));
+          setDirty(false);
+          renderAll();
+          Jarvis.ui.toast('할 일 목록 동기화 완료', 'success');
+        } catch (err) {
+          Jarvis.ui.toast('불러오기 오류: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '↻ 새로고침';
+        }
+      }
+
+      function getDateKeys() {
+        const now = new Date();
+        const dailyKey = toDateStr(now);
+        const monthlyKey = dailyKey.slice(0, 7);
+        const tmp = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        tmp.setDate(tmp.getDate() - ((tmp.getDay() + 6) % 7)); // 월요일 기준
+        const weeklyKey = toDateStr(tmp);
+        return { dailyKey, weeklyKey, monthlyKey };
+      }
+
+      function checkAndGenerateRoutines() {
+        const { dailyKey, weeklyKey, monthlyKey } = getDateKeys();
+        let changed = false;
+
+        if (todoData.routines.daily && todoData.lastDaily !== dailyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_d',
+            text: todoData.routines.daily,
+            date: dailyKey,
+            type: 'daily',
+            done: false
+          });
+          todoData.lastDaily = dailyKey;
+          changed = true;
+        }
+        if (todoData.routines.weekly && todoData.lastWeekly !== weeklyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_w',
+            text: todoData.routines.weekly,
+            date: dailyKey,
+            type: 'weekly',
+            done: false
+          });
+          todoData.lastWeekly = weeklyKey;
+          changed = true;
+        }
+        if (todoData.routines.monthly && todoData.lastMonthly !== monthlyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_m',
+            text: todoData.routines.monthly,
+            date: dailyKey,
+            type: 'monthly',
+            done: false
+          });
+          todoData.lastMonthly = monthlyKey;
+          changed = true;
+        }
+        return changed;
+      }
+
+      function setDirty(val) {
+        dirty = val;
+        const saveBtn = document.getElementById('btn-save');
+        saveBtn.classList.toggle('unsaved', dirty);
+        saveBtn.textContent = dirty ? '💾 저장*' : '💾 저장';
+      }
+
+      function pushHistory() {
+        history.push(JSON.stringify(todoData));
+        setDirty(true);
+        updateHistoryButtons();
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btn-undo').disabled = !history.canUndo();
+        document.getElementById('btn-redo').disabled = !history.canRedo();
+      }
+
+      async function saveTodos() {
+        const btn = document.getElementById('btn-save');
+        btn.disabled = true;
+        try {
+          await Jarvis.gh.putJson('todos.json', todoData, 'Jarvis: 할 일 & 달력 저장');
+          setDirty(false);
+          Jarvis.ui.toast('저장되었습니다.', 'success');
+        } catch (err) {
+          Jarvis.ui.toast('저장 실패: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ================= 렌더링 ================= */
+      function renderAll() {
+        updateHistoryButtons();
+        renderCalendar();
+        renderTodoList();
+        renderRoutines();
+      }
+
+      function renderCalendar() {
+        const label = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-grid');
+        label.textContent = `${viewYear}.${String(viewMonth + 1).padStart(2, '0')}`;
+
+        // 날짜별 항목 맵
+        const byDate = {};
+        todoData.items.forEach((it) => {
+          const d = it.date || todayStr;
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(it);
+        });
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = firstDay.getDay();
+        const startDate = new Date(viewYear, viewMonth, 1 - startOffset);
+
+        let html = '';
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const dStr = toDateStr(cur);
+          const isOther = cur.getMonth() !== viewMonth;
+          const isToday = dStr === todayStr;
+          const isSelected = dStr === selectedDate;
+          const dow = cur.getDay();
+          const dayItems = byDate[dStr] || [];
+
+          const cls = [
+            'cal-cell',
+            isOther ? 'other-month' : '',
+            isToday ? 'today' : '',
+            isSelected ? 'selected' : '',
+            dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''
+          ].filter(Boolean).join(' ');
+
+          const dotsHtml = dayItems.slice(0, 6).map((it) =>
+            `<span class="cal-dot ${it.type || 'once'} ${it.done ? 'done' : ''}"></span>`
+          ).join('');
+
+          const undoneCount = dayItems.filter((it) => !it.done).length;
+          const countHtml = dayItems.length
+            ? `<span class="cal-count">${undoneCount}/${dayItems.length}</span>`
+            : '';
+
+          html += `
+            <div class="${cls}" data-date="${dStr}">
+              <div class="cal-day-num">${cur.getDate()}</div>
+              <div class="cal-dots">${dotsHtml}</div>
+              ${countHtml}
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderTodoList() {
+        const titleEl = document.getElementById('panel-date-title');
+        const statsEl = document.getElementById('todo-stats');
+        const listEl = document.getElementById('todo-list');
+
+        let filtered = todoData.items;
+        if (activeTab === 'day') {
+          titleEl.textContent = `📌 ${selectedDate} 일정`;
+          filtered = todoData.items.filter((it) => (it.date || todayStr) === selectedDate);
+        } else if (activeTab === 'all') {
+          titleEl.textContent = '📋 전체 할 일 목록';
+        } else if (activeTab === 'undone') {
+          titleEl.textContent = '⚡ 미완료 할 일';
+          filtered = todoData.items.filter((it) => !it.done);
+        } else {
+          titleEl.textContent = '🔁 자동 생성 루틴 설정';
+        }
+
+        const undone = filtered.filter((it) => !it.done).length;
+        statsEl.textContent = activeTab === 'routine' ? '' : `남음 ${undone} / 전체 ${filtered.length}`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-msg">표시할 할 일이 없습니다.</div>';
+          return;
+        }
+
+        const badgeLabel = { daily: '일간', weekly: '주간', monthly: '월간', once: '단발' };
+        listEl.innerHTML = filtered.map((item) => `
+          <div class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
+            <input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle" />
+            <span class="todo-badge ${item.type || 'once'}">${badgeLabel[item.type] || '단발'}</span>
+            <div class="todo-body">
+              <span class="todo-text">${Jarvis.ui.escapeHtml(item.text)}</span>
+              <span class="todo-date-sub">${Jarvis.ui.escapeHtml(item.date || todayStr)}</span>
+            </div>
+            <button class="hud-btn sm icon-only" data-action="edit" title="수정">✏</button>
+            <button class="hud-btn sm danger icon-only" data-action="delete" title="삭제 (휴지통)">✕</button>
+          </div>
+        `).join('');
+      }
+
+      function renderRoutines() {
+        document.getElementById('r-daily').value = todoData.routines.daily || '';
+        document.getElementById('r-weekly').value = todoData.routines.weekly || '';
+        document.getElementById('r-monthly').value = todoData.routines.monthly || '';
+      }
+
+      /* ================= 이벤트 ================= */
+      function bindEvents() {
+        document.getElementById('btn-sync').addEventListener('click', loadTodos);
+        document.getElementById('btn-save').addEventListener('click', saveTodos);
+
+        document.getElementById('btn-undo').addEventListener('click', () => {
+          const prev = history.undo();
+          if (prev) { todoData = JSON.parse(prev); setDirty(true); renderAll(); }
+        });
+        document.getElementById('btn-redo').addEventListener('click', () => {
+          const next = history.redo();
+          if (next) { todoData = JSON.parse(next); setDirty(true); renderAll(); }
+        });
+
+        // 단축키
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            saveTodos();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            document.getElementById('btn-undo').click();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            document.getElementById('btn-redo').click();
+          }
+        });
+
+        // 달력 네비게이션
+        document.getElementById('cal-prev').addEventListener('click', () => {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          renderCalendar();
+        });
+        document.getElementById('cal-next').addEventListener('click', () => {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          renderCalendar();
+        });
+        document.getElementById('cal-today').addEventListener('click', () => {
+          const now = new Date();
+          viewYear = now.getFullYear();
+          viewMonth = now.getMonth();
+          selectedDate = todayStr;
+          document.getElementById('todo-date-input').value = selectedDate;
+          renderAll();
+        });
+
+        document.getElementById('cal-grid').addEventListener('click', (e) => {
+          const cell = e.target.closest('.cal-cell');
+          if (!cell) return;
+          selectedDate = cell.dataset.date;
+          document.getElementById('todo-date-input').value = selectedDate;
+          if (activeTab === 'routine') {
+            switchTab('day');
+          } else {
+            renderCalendar();
+            renderTodoList();
+          }
+        });
+
+        // 탭 전환
+        function switchTab(tab) {
+          activeTab = tab;
+          document.querySelectorAll('[data-tab]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tab === tab);
+          });
+          const isRoutine = tab === 'routine';
+          document.getElementById('view-todos').style.display = isRoutine ? 'none' : 'block';
+          document.getElementById('view-routine').style.display = isRoutine ? 'flex' : 'none';
+          renderTodoList();
+        }
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // 할 일 추가
+        const addTodo = () => {
+          const inp = document.getElementById('todo-input');
+          const text = inp.value.trim();
+          const date = document.getElementById('todo-date-input').value || selectedDate;
+          if (!text) return;
+          todoData.items.unshift({
+            id: 'td_' + Date.now(),
+            text,
+            date,
+            type: 'once',
+            done: false
+          });
+          inp.value = '';
+          pushHistory();
+          renderAll();
+        };
+        document.getElementById('todo-add-btn').addEventListener('click', addTodo);
+        document.getElementById('todo-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') addTodo();
+        });
+
+        // 할 일 체크 / 수정 / 삭제(휴지통 이동)
+        document.getElementById('todo-list').addEventListener('click', async (e) => {
+          const row = e.target.closest('.todo-item');
+          if (!row) return;
+          const idx = todoData.items.findIndex((it) => it.id === row.dataset.id);
+          if (idx === -1) return;
+          const act = e.target.dataset.action;
+
+          if (act === 'toggle') {
+            todoData.items[idx].done = e.target.checked;
+            pushHistory();
+            renderAll();
+          } else if (act === 'edit') {
+            const newText = prompt('할 일 내용 수정:', todoData.items[idx].text);
+            if (newText === null || !newText.trim()) return;
+            const newDate = prompt('날짜 수정 (YYYY-MM-DD):', todoData.items[idx].date || todayStr);
+            if (newDate === null || !/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) return;
+            todoData.items[idx].text = newText.trim();
+            todoData.items[idx].date = newDate.trim();
+            pushHistory();
+            renderAll();
+          } else if (act === 'delete') {
+            const [removed] = todoData.items.splice(idx, 1);
+            pushHistory();
+            renderAll();
+            try {
+              await Jarvis.trash.add({
+                type: 'todo',
+                title: `${removed.text} (${removed.date || todayStr})`,
+                content: removed
+              }, 'trash.json');
+              await saveTodos();
+              Jarvis.ui.toast('할 일이 휴지통(48시간 보관)으로 이동했습니다.', 'info');
+            } catch (err) {
+              Jarvis.ui.toast('휴지통 이동 오류: ' + err.message, 'error');
+            }
+          }
+        });
+
+        // 자동 루틴 저장
+        document.getElementById('btn-save-routine').addEventListener('click', async () => {
+          todoData.routines.daily = document.getElementById('r-daily').value.trim();
+          todoData.routines.weekly = document.getElementById('r-weekly').value.trim();
+          todoData.routines.monthly = document.getElementById('r-monthly').value.trim();
+          checkAndGenerateRoutines();
+          pushHistory();
+          renderAll();
+          await saveTodos();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // 할 일 & 달력</title>
+  <script src="/common.js"></script>
+  <style>
+    :root {
+      --bg-deep: #020a0d;
+      --bg-panel: rgba(5, 22, 30, 0.86);
+      --bg-input: rgba(2, 12, 18, 0.92);
+      --cyan: #00f0ff;
+      --cyan-mid: #00b8cc;
+      --cyan-dim: rgba(0, 240, 255, 0.22);
+      --cyan-glow: rgba(0, 240, 255, 0.45);
+      --red: #ff2a4b;
+      --red-dim: rgba(255, 42, 75, 0.22);
+      --amber: #ffb800;
+      --green: #00ff9d;
+      --text: #d8fbff;
+      --text-dim: #6cb4c0;
+      --font-sans: 'Pretendard', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 25% 20%, rgba(0, 240, 255, 0.1), transparent 50%),
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #031016; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    /* 공통 HUD 버튼 */
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .hud-btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+      transform: translateY(-1px);
+    }
+    .hud-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .hud-btn.primary {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .hud-btn.unsaved {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 184, 0, 0.14);
+      box-shadow: 0 0 12px rgba(255, 184, 0, 0.3);
+    }
+    .hud-btn.danger {
+      color: var(--red);
+      border-color: var(--red-dim);
+      background: rgba(255, 42, 75, 0.08);
+    }
+    .hud-btn.danger:hover:not(:disabled) {
+      background: rgba(255, 42, 75, 0.2);
+      border-color: var(--red);
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.35);
+    }
+    .hud-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .hud-btn.icon-only { padding: 6px 9px; }
+
+    .hud-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .hud-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    /* 상단 네비게이션 바 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(2, 12, 18, 0.92);
+      border-bottom: 1px solid var(--cyan-dim);
+      backdrop-filter: blur(10px);
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .page-title {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .mini-timer-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mini-timer-pill.active { display: inline-flex; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* 레이아웃 */
+    .container {
+      max-width: 1360px;
+      margin: 20px auto 40px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* HUD 카드 */
+    .hud-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.04), 0 8px 30px rgba(0, 0, 0, 0.55);
+    }
+    .hud-card::before, .hud-card::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .hud-card::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+      border-radius: 12px 0 0 0;
+    }
+    .hud-card::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      border-radius: 0 0 12px 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+    }
+
+    /* ================= 달력 ================= */
+    .cal-nav { display: flex; align-items: center; gap: 8px; }
+    .cal-month-label {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      min-width: 112px;
+      text-align: center;
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+    .cal-weekdays span:first-child { color: var(--red); }
+    .cal-weekdays span:last-child { color: var(--cyan); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      min-height: 76px;
+      padding: 6px;
+      border-radius: 8px;
+      background: rgba(2, 12, 18, 0.65);
+      border: 1px solid rgba(0, 240, 255, 0.12);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.16s ease;
+    }
+    .cal-cell:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .cal-cell.other-month { opacity: 0.32; }
+    .cal-cell.today {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.22);
+    }
+    .cal-cell.selected {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: #fff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+    }
+    .cal-day-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .cal-cell.sun .cal-day-num { color: var(--red); }
+    .cal-cell.sat .cal-day-num { color: var(--cyan); }
+
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 5px var(--cyan);
+    }
+    .cal-dot.daily { background: var(--cyan); }
+    .cal-dot.weekly { background: var(--green); box-shadow: 0 0 5px var(--green); }
+    .cal-dot.monthly { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+    .cal-dot.done { opacity: 0.3; box-shadow: none; }
+    .cal-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      align-self: flex-end;
+    }
+
+    /* ================= 할 일 패널 ================= */
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--cyan-dim);
+      background: rgba(0, 240, 255, 0.04);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .add-row .text-in { flex: 1; min-width: 170px; }
+    .add-row .date-in { width: 140px; }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      border-radius: 8px;
+    }
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--text-dim);
+      opacity: 0.6;
+    }
+    .todo-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .todo-badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--cyan-dim);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .todo-badge.daily { border-color: var(--cyan); color: var(--cyan); }
+    .todo-badge.weekly { border-color: var(--green); color: var(--green); }
+    .todo-badge.monthly { border-color: var(--amber); color: var(--amber); }
+
+    .todo-body { flex: 1; min-width: 0; }
+    .todo-text { display: block; font-size: 13px; word-break: break-word; }
+    .todo-date-sub { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
+
+    /* 루틴 설정 박스 */
+    .routine-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .routine-card {
+      padding: 12px;
+      background: rgba(2, 12, 18, 0.7);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 8px;
+    }
+    .routine-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+      padding: 28px 10px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* 로그인 필요 안내 */
+    #auth-wall {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-wall">
+    <div class="hud-card" style="max-width:400px; text-align:center;">
+      <div class="card-title" style="margin-bottom:10px;">🔒 로그인 필요</div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">
+        먼저 메인 화면에서 GitHub 토큰으로 접속해 주세요.
+      </p>
+      <a href="/" class="hud-btn primary">메인으로 이동</a>
+    </div>
+  </div>
+
+  <div id="app-view" style="display:none;">
+    <header class="topbar">
+      <div class="top-left">
+        <a href="/" class="hud-btn sm">← 홈</a>
+        <div class="page-title">📋 할 일 & 달력</div>
+        <span id="mini-timer-pill" class="mini-timer-pill">⏱ <span id="mini-timer-text">00:00</span></span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-undo" class="hud-btn sm" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+        <button id="btn-redo" class="hud-btn sm" title="다시실행 (Ctrl+Y)">↷ 다시실행</button>
+        <button id="btn-save" class="hud-btn sm primary" title="저장 (Ctrl+S)">💾 저장</button>
+        <button id="btn-sync" class="hud-btn sm">↻ 새로고침</button>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="hud-btn sm">✨ Gemini ↗</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 왼쪽: 월간 달력 -->
+      <section class="hud-card">
+        <div class="card-header">
+          <div class="card-title">📅 월간 일정 달력</div>
+          <div class="cal-nav">
+            <button id="cal-prev" class="hud-btn sm">◀</button>
+            <span id="cal-month-label" class="cal-month-label">2026.12</span>
+            <button id="cal-next" class="hud-btn sm">▶</button>
+            <button id="cal-today" class="hud-btn sm primary">오늘</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+        <div class="legend">
+          <span><i class="cal-dot"></i> 단발/일간</span>
+          <span><i class="cal-dot weekly"></i> 주간 루틴</span>
+          <span><i class="cal-dot monthly"></i> 월간 루틴</span>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 할 일 목록 & 자동 루틴 -->
+      <section class="hud-card">
+        <div class="card-header">
+          <div class="card-title" id="panel-date-title">선택 날짜 일정</div>
+          <span id="todo-stats" style="font-size:12px; color:var(--text-dim); font-family:var(--font-mono);"></span>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="day">선택 날짜</button>
+          <button class="tab-btn" data-tab="all">전체 보기</button>
+          <button class="tab-btn" data-tab="undone">미완료만</button>
+          <button class="tab-btn" data-tab="routine">자동 루틴 (일/주/월)</button>
+        </div>
+
+        <!-- 할 일 목록 뷰 -->
+        <div id="view-todos">
+          <div class="add-row">
+            <input id="todo-input" class="hud-input text-in" type="text" placeholder="할 일을 입력하고 Enter 또는 추가..." />
+            <input id="todo-date-input" class="hud-input date-in" type="date" />
+            <button id="todo-add-btn" class="hud-btn primary">+ 추가</button>
+          </div>
+          <div id="todo-list" class="todo-list"></div>
+        </div>
+
+        <!-- 자동 생성 루틴 설정 뷰 -->
+        <div id="view-routine" class="routine-panel">
+          <p style="font-size:12px; color:var(--text-dim);">
+            접속하거나 새로고침할 때 날짜·주(월요일)·월이 바뀌었으면 아래 항목이 오늘 날짜에 자동으로 1개씩 생성됩니다.
+          </p>
+          <div class="routine-card">
+            <label style="color:var(--cyan);">하루에 1개 (일간 자동 생성)</label>
+            <input id="r-daily" class="hud-input" type="text" placeholder="예: 오늘 할 일 정리하기 (비워두면 생성 안 함)" />
+          </div>
+          <div class="routine-card">
+            <label style="color:var(--green);">일주일에 1개 (매주 월요일 기준 자동 생성)</label>
+            <input id="r-weekly" class="hud-input" type="text" placeholder="예: 주간 백업 및 계획 점검" />
+          </div>
+          <div class="routine-card">
+            <label style="color:var(--amber);">한 달에 1개 (매월 1일 기준 자동 생성)</label>
+            <input id="r-monthly" class="hud-input" type="text" placeholder="예: 월간 목표 및 정산 확인" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button id="btn-save-routine" class="hud-btn primary">루틴 저장 & 즉시 확인</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      const todayStr = toDateStr(new Date());
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth(); // 0-11
+      let selectedDate = todayStr;
+      let activeTab = 'day'; // 'day' | 'all' | 'undone' | 'routine'
+      let dirty = false;
+
+      let todoData = {
+        items: [],
+        routines: { daily: '', weekly: '', monthly: '' },
+        lastDaily: '',
+        lastWeekly: '',
+        lastMonthly: ''
+      };
+
+      const history = Jarvis.createHistory(60);
+
+      /* ================= 초기화 ================= */
+      function init() {
+        if (!Jarvis.auth.get()) {
+          document.getElementById('auth-wall').style.display = 'flex';
+          return;
+        }
+        document.getElementById('app-view').style.display = 'block';
+        document.getElementById('todo-date-input').value = selectedDate;
+
+        bindEvents();
+        startMiniTimerSync();
+        loadTodos();
+      }
+
+      function startMiniTimerSync() {
+        const pill = document.getElementById('mini-timer-pill');
+        const txt = document.getElementById('mini-timer-text');
+        const tick = () => {
+          const st = Jarvis.timer.getState();
+          const rem = Jarvis.timer.getRemainingMs();
+          if (st.running && rem > 0) {
+            pill.classList.add('active');
+            txt.textContent = Jarvis.timer.formatMs(rem);
+          } else {
+            pill.classList.remove('active');
+          }
+        };
+        tick();
+        setInterval(tick, 500);
+      }
+
+      /* ================= 데이터 로드 & 자동 루틴 ================= */
+      async function loadTodos() {
+        const btn = document.getElementById('btn-sync');
+        btn.disabled = true;
+        btn.textContent = '불러오는 중...';
+        try {
+          const { data } = await Jarvis.gh.getJson('todos.json', null);
+          if (data && typeof data === 'object') {
+            todoData = Object.assign(
+              { items: [], routines: { daily: '', weekly: '', monthly: '' }, lastDaily: '', lastWeekly: '', lastMonthly: '' },
+              data
+            );
+            if (!Array.isArray(todoData.items)) todoData.items = [];
+            todoData.items.forEach((it) => { if (!it.date) it.date = todayStr; });
+          }
+
+          const generated = checkAndGenerateRoutines();
+          if (generated) {
+            await Jarvis.gh.putJson('todos.json', todoData, 'Jarvis: 주기별 할 일 자동 생성');
+            Jarvis.ui.toast('주기별 자동 할 일이 생성되었습니다.', 'info');
+          }
+
+          history.reset(JSON.stringify(todoData));
+          setDirty(false);
+          renderAll();
+          Jarvis.ui.toast('할 일 목록 동기화 완료', 'success');
+        } catch (err) {
+          Jarvis.ui.toast('불러오기 오류: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '↻ 새로고침';
+        }
+      }
+
+      function getDateKeys() {
+        const now = new Date();
+        const dailyKey = toDateStr(now);
+        const monthlyKey = dailyKey.slice(0, 7);
+        const tmp = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        tmp.setDate(tmp.getDate() - ((tmp.getDay() + 6) % 7)); // 월요일 기준
+        const weeklyKey = toDateStr(tmp);
+        return { dailyKey, weeklyKey, monthlyKey };
+      }
+
+      function checkAndGenerateRoutines() {
+        const { dailyKey, weeklyKey, monthlyKey } = getDateKeys();
+        let changed = false;
+
+        if (todoData.routines.daily && todoData.lastDaily !== dailyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_d',
+            text: todoData.routines.daily,
+            date: dailyKey,
+            type: 'daily',
+            done: false
+          });
+          todoData.lastDaily = dailyKey;
+          changed = true;
+        }
+        if (todoData.routines.weekly && todoData.lastWeekly !== weeklyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_w',
+            text: todoData.routines.weekly,
+            date: dailyKey,
+            type: 'weekly',
+            done: false
+          });
+          todoData.lastWeekly = weeklyKey;
+          changed = true;
+        }
+        if (todoData.routines.monthly && todoData.lastMonthly !== monthlyKey) {
+          todoData.items.unshift({
+            id: 'td_' + Date.now() + '_m',
+            text: todoData.routines.monthly,
+            date: dailyKey,
+            type: 'monthly',
+            done: false
+          });
+          todoData.lastMonthly = monthlyKey;
+          changed = true;
+        }
+        return changed;
+      }
+
+      function setDirty(val) {
+        dirty = val;
+        const saveBtn = document.getElementById('btn-save');
+        saveBtn.classList.toggle('unsaved', dirty);
+        saveBtn.textContent = dirty ? '💾 저장*' : '💾 저장';
+      }
+
+      function pushHistory() {
+        history.push(JSON.stringify(todoData));
+        setDirty(true);
+        updateHistoryButtons();
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btn-undo').disabled = !history.canUndo();
+        document.getElementById('btn-redo').disabled = !history.canRedo();
+      }
+
+      async function saveTodos() {
+        const btn = document.getElementById('btn-save');
+        btn.disabled = true;
+        try {
+          await Jarvis.gh.putJson('todos.json', todoData, 'Jarvis: 할 일 & 달력 저장');
+          setDirty(false);
+          Jarvis.ui.toast('저장되었습니다.', 'success');
+        } catch (err) {
+          Jarvis.ui.toast('저장 실패: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ================= 렌더링 ================= */
+      function renderAll() {
+        updateHistoryButtons();
+        renderCalendar();
+        renderTodoList();
+        renderRoutines();
+      }
+
+      function renderCalendar() {
+        const label = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-grid');
+        label.textContent = `${viewYear}.${String(viewMonth + 1).padStart(2, '0')}`;
+
+        // 날짜별 항목 맵
+        const byDate = {};
+        todoData.items.forEach((it) => {
+          const d = it.date || todayStr;
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(it);
+        });
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = firstDay.getDay();
+        const startDate = new Date(viewYear, viewMonth, 1 - startOffset);
+
+        let html = '';
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const dStr = toDateStr(cur);
+          const isOther = cur.getMonth() !== viewMonth;
+          const isToday = dStr === todayStr;
+          const isSelected = dStr === selectedDate;
+          const dow = cur.getDay();
+          const dayItems = byDate[dStr] || [];
+
+          const cls = [
+            'cal-cell',
+            isOther ? 'other-month' : '',
+            isToday ? 'today' : '',
+            isSelected ? 'selected' : '',
+            dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''
+          ].filter(Boolean).join(' ');
+
+          const dotsHtml = dayItems.slice(0, 6).map((it) =>
+            `<span class="cal-dot ${it.type || 'once'} ${it.done ? 'done' : ''}"></span>`
+          ).join('');
+
+          const undoneCount = dayItems.filter((it) => !it.done).length;
+          const countHtml = dayItems.length
+            ? `<span class="cal-count">${undoneCount}/${dayItems.length}</span>`
+            : '';
+
+          html += `
+            <div class="${cls}" data-date="${dStr}">
+              <div class="cal-day-num">${cur.getDate()}</div>
+              <div class="cal-dots">${dotsHtml}</div>
+              ${countHtml}
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderTodoList() {
+        const titleEl = document.getElementById('panel-date-title');
+        const statsEl = document.getElementById('todo-stats');
+        const listEl = document.getElementById('todo-list');
+
+        let filtered = todoData.items;
+        if (activeTab === 'day') {
+          titleEl.textContent = `📌 ${selectedDate} 일정`;
+          filtered = todoData.items.filter((it) => (it.date || todayStr) === selectedDate);
+        } else if (activeTab === 'all') {
+          titleEl.textContent = '📋 전체 할 일 목록';
+        } else if (activeTab === 'undone') {
+          titleEl.textContent = '⚡ 미완료 할 일';
+          filtered = todoData.items.filter((it) => !it.done);
+        } else {
+          titleEl.textContent = '🔁 자동 생성 루틴 설정';
+        }
+
+        const undone = filtered.filter((it) => !it.done).length;
+        statsEl.textContent = activeTab === 'routine' ? '' : `남음 ${undone} / 전체 ${filtered.length}`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-msg">표시할 할 일이 없습니다.</div>';
+          return;
+        }
+
+        const badgeLabel = { daily: '일간', weekly: '주간', monthly: '월간', once: '단발' };
+        listEl.innerHTML = filtered.map((item) => `
+          <div class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
+            <input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle" />
+            <span class="todo-badge ${item.type || 'once'}">${badgeLabel[item.type] || '단발'}</span>
+            <div class="todo-body">
+              <span class="todo-text">${Jarvis.ui.escapeHtml(item.text)}</span>
+              <span class="todo-date-sub">${Jarvis.ui.escapeHtml(item.date || todayStr)}</span>
+            </div>
+            <button class="hud-btn sm icon-only" data-action="edit" title="수정">✏</button>
+            <button class="hud-btn sm danger icon-only" data-action="delete" title="삭제 (휴지통)">✕</button>
+          </div>
+        `).join('');
+      }
+
+      function renderRoutines() {
+        document.getElementById('r-daily').value = todoData.routines.daily || '';
+        document.getElementById('r-weekly').value = todoData.routines.weekly || '';
+        document.getElementById('r-monthly').value = todoData.routines.monthly || '';
+      }
+
+      /* ================= 이벤트 ================= */
+      function bindEvents() {
+        document.getElementById('btn-sync').addEventListener('click', loadTodos);
+        document.getElementById('btn-save').addEventListener('click', saveTodos);
+
+        document.getElementById('btn-undo').addEventListener('click', () => {
+          const prev = history.undo();
+          if (prev) { todoData = JSON.parse(prev); setDirty(true); renderAll(); }
+        });
+        document.getElementById('btn-redo').addEventListener('click', () => {
+          const next = history.redo();
+          if (next) { todoData = JSON.parse(next); setDirty(true); renderAll(); }
+        });
+
+        // 단축키
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            saveTodos();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            document.getElementById('btn-undo').click();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            document.getElementById('btn-redo').click();
+          }
+        });
+
+        // 달력 네비게이션
+        document.getElementById('cal-prev').addEventListener('click', () => {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          renderCalendar();
+        });
+        document.getElementById('cal-next').addEventListener('click', () => {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          renderCalendar();
+        });
+        document.getElementById('cal-today').addEventListener('click', () => {
+          const now = new Date();
+          viewYear = now.getFullYear();
+          viewMonth = now.getMonth();
+          selectedDate = todayStr;
+          document.getElementById('todo-date-input').value = selectedDate;
+          renderAll();
+        });
+
+        document.getElementById('cal-grid').addEventListener('click', (e) => {
+          const cell = e.target.closest('.cal-cell');
+          if (!cell) return;
+          selectedDate = cell.dataset.date;
+          document.getElementById('todo-date-input').value = selectedDate;
+          if (activeTab === 'routine') {
+            switchTab('day');
+          } else {
+            renderCalendar();
+            renderTodoList();
+          }
+        });
+
+        // 탭 전환
+        function switchTab(tab) {
+          activeTab = tab;
+          document.querySelectorAll('[data-tab]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tab === tab);
+          });
+          const isRoutine = tab === 'routine';
+          document.getElementById('view-todos').style.display = isRoutine ? 'none' : 'block';
+          document.getElementById('view-routine').style.display = isRoutine ? 'flex' : 'none';
+          renderTodoList();
+        }
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // 할 일 추가
+        const addTodo = () => {
+          const inp = document.getElementById('todo-input');
+          const text = inp.value.trim();
+          const date = document.getElementById('todo-date-input').value || selectedDate;
+          if (!text) return;
+          todoData.items.unshift({
+            id: 'td_' + Date.now(),
+            text,
+            date,
+            type: 'once',
+            done: false
+          });
+          inp.value = '';
+          pushHistory();
+          renderAll();
+        };
+        document.getElementById('todo-add-btn').addEventListener('click', addTodo);
+        document.getElementById('todo-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') addTodo();
+        });
+
+        // 할 일 체크 / 수정 / 삭제(휴지통 이동)
+        document.getElementById('todo-list').addEventListener('click', async (e) => {
+          const row = e.target.closest('.todo-item');
+          if (!row) return;
+          const idx = todoData.items.findIndex((it) => it.id === row.dataset.id);
+          if (idx === -1) return;
+          const act = e.target.dataset.action;
+
+          if (act === 'toggle') {
+            todoData.items[idx].done = e.target.checked;
+            pushHistory();
+            renderAll();
+          } else if (act === 'edit') {
+            const newText = prompt('할 일 내용 수정:', todoData.items[idx].text);
+            if (newText === null || !newText.trim()) return;
+            const newDate = prompt('날짜 수정 (YYYY-MM-DD):', todoData.items[idx].date || todayStr);
+            if (newDate === null || !/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) return;
+            todoData.items[idx].text = newText.trim();
+            todoData.items[idx].date = newDate.trim();
+            pushHistory();
+            renderAll();
+          } else if (act === 'delete') {
+            const [removed] = todoData.items.splice(idx, 1);
+            pushHistory();
+            renderAll();
+            try {
+              await Jarvis.trash.add({
+                type: 'todo',
+                title: `${removed.text} (${removed.date || todayStr})`,
+                content: removed
+              }, 'trash.json');
+              await saveTodos();
+              Jarvis.ui.toast('할 일이 휴지통(48시간 보관)으로 이동했습니다.', 'info');
+            } catch (err) {
+              Jarvis.ui.toast('휴지통 이동 오류: ' + err.message, 'error');
+            }
+          }
+        });
+
+        // 자동 루틴 저장
+        document.getElementById('btn-save-routine').addEventListener('click', async () => {
+          todoData.routines.daily = document.getElementById('r-daily').value.trim();
+          todoData.routines.weekly = document.getElementById('r-weekly').value.trim();
+          todoData.routines.monthly = document.getElementById('r-monthly').value.trim();
+          checkAndGenerateRoutines();
+          pushHistory();
+          renderAll();
+          await saveTodos();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
