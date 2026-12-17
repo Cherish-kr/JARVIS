@@ -1,6 +1,7 @@
 /**
- * Jarvis - Common Core Module (common.js v1.1.0)
+ * Jarvis - Common Core Module (common.js v1.1.1)
  * 위치: 레포 최상단 /common.js
+ * 원칙: 하위 호환 유지, 전역 충돌 방지(window.Jarvis 단일 네임스페이스)
  * 주의: 맨 앞/뒤에 <script> 태그 없이 순수 JS만 저장할 것
  */
 (function (global) {
@@ -276,7 +277,7 @@
         type: entry.type || 'unknown',
         title: entry.title || '제목 없음',
         path: entry.path || null,
-        content: entry.content ?? null,
+        content: entry.content !== undefined ? entry.content : null,
         meta: entry.meta || null,
         deletedAt: now
       };
@@ -472,12 +473,14 @@
    * ========================================================= */
   const ui = {
     escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+      const amp = String.fromCharCode(38);
+      const map = {};
+      map[amp] = amp + 'amp;';
+      map['<'] = amp + 'lt;';
+      map['>'] = amp + 'gt;';
+      map['"'] = amp + 'quot;';
+      map["'"] = amp + '#39;';
+      return String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => map[ch] || ch);
     },
 
     formatDate(ts) {
@@ -547,7 +550,7 @@
    * 9. 외부 공개 API
    * ========================================================= */
   global.Jarvis = Object.freeze({
-    version: '1.1.0',
+    version: '1.1.1',
     auth,
     gh,
     trash,
