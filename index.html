@@ -16,7 +16,7 @@
   </script>
   <style>
     :root {
-      --bg: #02090d; --panel: rgba(4, 20, 28, 0.82); --panel-strong: #04131b;
+      --bg: #02090d; --panel: rgba(4, 20, 28, 0.84); --panel-strong: #04131b;
       --input: rgba(1, 10, 15, 0.94); --cyan: #00f0ff; --cyan-mid: #00b9cc;
       --cyan-dim: rgba(0, 240, 255, 0.24); --cyan-soft: rgba(0, 240, 255, 0.08);
       --cyan-glow: rgba(0, 240, 255, 0.45); --red: #ff2a4b; --red-dim: rgba(255, 42, 75, 0.28);
@@ -71,8 +71,8 @@
     .panel::before { top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); border-radius: 11px 0 0 0; }
     .panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); border-radius: 0 0 11px 0; }
 
-    .p-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--cyan-dim); }
-    .p-title { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--cyan); letter-spacing: 0.8px; display: flex; align-items: center; gap: 6px; }
+    .p-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--cyan-dim); flex-wrap: wrap; }
+    .p-title { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--cyan); letter-spacing: 0.8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .p-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
     .p-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
@@ -80,7 +80,6 @@
     @keyframes spinCCW { to { transform: rotate(-360deg); } }
     @keyframes pulseRed { 0%,100% { box-shadow: 0 0 6px var(--red); } 50% { box-shadow: 0 0 18px var(--red); } }
 
-    /* 로그인 화면 */
     #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
     .login-box { width: 100%; max-width: 440px; text-align: center; padding: 24px 20px; }
     .login-reactor { width: 96px; height: 96px; margin: 0 auto 12px; }
@@ -94,7 +93,6 @@
     #login-error { margin-top: 10px; min-height: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--red); white-space: pre-wrap; word-break: break-word; }
     #login-error.info { color: var(--cyan); }
 
-    /* 상단 눈금 + 헤더 */
     #app-view { display: none; padding-bottom: 84px; }
     .day-ruler {
       display: flex; align-items: center; justify-content: space-between; gap: 2px;
@@ -112,16 +110,15 @@
     }
     .brand { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 15px; font-weight: 800; letter-spacing: 2.5px; color: var(--cyan); }
     .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-    .status-chip { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--cyan-dim); color: var(--dim); }
+    .status-chip { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--cyan-dim); color: var(--dim); }
     .status-chip.offline { border-color: var(--amber); color: var(--amber); background: rgba(255,184,0,0.12); }
     .status-chip.guest { border-color: var(--red); color: var(--red); background: rgba(255,42,75,0.12); }
+    .status-chip.ok { border-color: rgba(0,255,157,0.45); color: var(--green); background: rgba(0,255,157,0.08); }
     .mini-pill { display: none; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--cyan); background: var(--cyan-soft); color: #fff; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
     .mini-pill.active { display: inline-flex; }
 
-    /* 메인 컨테이너 */
     .shell { max-width: 1360px; margin: 14px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* CMD 통합 검색/명령 바 */
     .cmd-wrap { position: relative; z-index: 110; }
     .cmd-box { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
     .cmd-prefix { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--cyan); user-select: none; }
@@ -136,7 +133,6 @@
     .cmd-item:hover { background: var(--cyan-soft); }
     .cmd-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--cyan-dim); color: var(--cyan); }
 
-    /* 코어 영역: 시간(리액터) + 4개 앱 + 타이머 */
     .core-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px; align-items: stretch; }
     .hub-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px 16px; }
     .hub-stage { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
@@ -161,7 +157,6 @@
     .core-date { font-family: var(--mono); font-size: 10.5px; color: var(--cyan); margin-top: 2px; }
     .core-ver { font-family: var(--mono); font-size: 9px; color: var(--dim); margin-top: 3px; }
 
-    /* 타이머 */
     .tab-bar { display: flex; gap: 4px; }
     .t-tab { padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 5px; border: 1px solid var(--cyan-dim); background: transparent; color: var(--dim); cursor: pointer; }
     .t-tab.active { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; }
@@ -176,7 +171,6 @@
     .lap-list { width: 100%; max-height: 84px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 11px; }
     .lap-item { display: flex; justify-content: space-between; padding: 3px 8px; background: var(--cyan-soft); border-radius: 4px; }
 
-    /* 사용자 편집 위젯 영역 (자비스 모드 전용) */
     #custom-widgets { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
     #custom-widgets:empty { display: none; }
     .w-sm { grid-column: span 4; }
@@ -185,7 +179,6 @@
     .edit-bar { display: none; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding: 5px 8px; border-radius: 6px; background: rgba(255,184,0,0.12); border: 1px dashed var(--amber); font-size: 11px; color: var(--amber); }
     body.editing-widgets .edit-bar { display: flex; }
 
-    /* 보조 위젯 내부 스타일 */
     .dday-add { display: grid; grid-template-columns: 1fr 122px auto; gap: 6px; margin-bottom: 8px; }
     .dday-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
     .dday-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); }
@@ -216,7 +209,6 @@
     .w-day { text-align: center; padding: 5px 2px; border-radius: 5px; font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--cyan-dim); color: var(--dim); }
     .w-day.hit { background: rgba(0,240,255,0.22); border-color: var(--cyan); color: #fff; font-weight: 700; }
 
-    /* 하단 고정 도구 바 (개별 문서 없는 도구 + Gemini 팝업) */
     .bottom-dock {
       position: fixed; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom));
       z-index: 200; display: flex; align-items: center; gap: 6px; padding: 6px 10px;
@@ -226,7 +218,6 @@
     }
     .bottom-dock::-webkit-scrollbar { display: none; }
 
-    /* F.R.I.D.A.Y. 고정 인텔리제이 워크벤치 모드 */
     html[data-theme="friday"] .core-grid { grid-template-columns: 1.35fr 0.85fr !important; }
     html[data-theme="friday"] #custom-widgets { display: none !important; }
     html[data-theme="friday"] .hub-stage { grid-template-columns: 200px 1fr !important; gap: 14px; }
@@ -236,19 +227,76 @@
     html[data-theme="friday"] .reactor-wrap { width: 156px; height: 156px; }
     html[data-theme="friday"] .bottom-dock { border-radius: 6px; background: #1a1613; }
     html[data-theme="friday"] .only-jarvis { display: none !important; }
+    html[data-theme="friday"] .ai-ch-tab { border-radius: 4px !important; }
 
-    /* 모달 & Gemini 플로팅 팝업 */
-    .modal-bg { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,5,9,0.8); backdrop-filter: blur(5px); }
+    .modal-bg { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,5,9,0.82); backdrop-filter: blur(5px); }
     .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 580px; max-height: 86vh; display: flex; flex-direction: column; }
-    .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
-    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); }
+    .modal-box { width: 100%; max-width: 600px; max-height: 88vh; display: flex; flex-direction: column; }
+    .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); flex-wrap: wrap; }
+    .set-col { display: flex; flex-direction: column; gap: 8px; padding: 10px 11px; border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); }
+    .api-inline { display: flex; gap: 6px; width: 100%; align-items: center; flex-wrap: wrap; }
+    .api-inline .field, .api-inline .sel { flex: 1; min-width: 140px; }
     .trash-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 7px; background: rgba(255,42,75,0.07); border: 1px solid var(--red-dim); }
     .empty { text-align: center; color: var(--dim); font-size: 12.5px; padding: 18px 8px; }
 
-    /* Gemini 팝업 전용 */
-    #gemini-modal .modal-box { max-width: 640px; }
-    .g-ctx-box { width: 100%; min-height: 120px; max-height: 220px; resize: vertical; font-family: var(--mono); font-size: 12px; line-height: 1.5; }
+    /* 내장 AI 채팅 모달 & 채널 바 */
+    #gemini-modal .modal-box { max-width: 780px; height: min(88vh, 760px); }
+    #gemini-modal .modal-body { flex: 1; overflow: hidden; }
+    .ai-ch-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+      padding: 6px 8px; border-radius: 8px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim);
+    }
+    .ai-ch-list { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 1px; }
+    .ai-ch-list::-webkit-scrollbar { height: 4px; }
+    .ai-ch-tab {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; border: 1px solid var(--cyan-dim);
+      background: var(--input); color: var(--dim); font-size: 11.5px; font-weight: 600;
+      font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .ai-ch-tab:hover { border-color: var(--cyan); color: var(--text); }
+    .ai-ch-tab.active { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); color: #fff; box-shadow: 0 0 8px var(--cyan-dim); }
+    .ai-ch-cnt { font-family: var(--mono); font-size: 10px; opacity: 0.78; }
+    .ai-ch-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .ai-nokey-bar {
+      display: none; flex-shrink: 0; padding: 9px 11px; border-radius: 8px;
+      background: rgba(255,184,0,0.12); border: 1px solid var(--amber);
+      font-size: 12px; color: var(--text); gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .ai-nokey-bar.show { display: flex; }
+    .ai-chat-log {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 10px; border-radius: 8px; background: var(--input); border: 1px solid var(--cyan-dim);
+      min-height: 180px;
+    }
+    .ai-msg { max-width: 90%; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.55; word-break: break-word; }
+    .ai-msg.user { align-self: flex-end; background: rgba(0,240,255,0.18); border: 1px solid var(--cyan); color: #fff; }
+    .ai-msg.model { align-self: flex-start; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); color: var(--text); }
+    .ai-msg.error { align-self: flex-start; background: rgba(255,42,75,0.12); border: 1px solid var(--red); color: #ffd4dc; }
+    .ai-msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-bottom: 4px; }
+    .ai-delta-tag { display: inline-block; margin-top: 5px; font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.35); border: 1px solid var(--cyan-dim); color: var(--dim); }
+    .ai-acts-box { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--cyan-dim); display: flex; flex-direction: column; gap: 5px; }
+    .ai-act-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 5px 8px; border-radius: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(0,255,157,0.35); color: var(--green); flex-wrap: wrap; }
+    .ai-act-item.fail { border-color: var(--red); color: #ff9eb0; }
+    .ai-code { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.45); border: 1px solid var(--cyan-dim); color: var(--cyan); }
+    .ai-pre { font-family: var(--mono); font-size: 11.5px; padding: 8px; margin: 6px 0; border-radius: 6px; background: rgba(0,0,0,0.55); border: 1px solid var(--cyan-dim); overflow-x: auto; white-space: pre; }
+    .ai-opt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); flex-shrink: 0; }
+    .ai-input-row { display: flex; gap: 7px; align-items: flex-end; flex-shrink: 0; }
+    #ai-input { flex: 1; min-height: 44px; max-height: 120px; resize: vertical; }
+
+    #html-preview-modal .modal-box { max-width: 900px; height: min(86vh, 760px); }
+    #hp-frame { flex: 1; width: 100%; border: 1px solid var(--cyan-dim); border-radius: 8px; background: #fff; }
+
+    #api-guide-modal .modal-box { max-width: 660px; }
+    .guide-step { padding: 11px 13px; border-radius: 8px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); }
+    .guide-step h4 { color: var(--cyan); font-size: 13.5px; margin-bottom: 5px; }
+    .guide-step p, .guide-step li { font-size: 12.5px; color: var(--text); line-height: 1.6; }
+    .guide-step ol, .guide-step ul { padding-left: 19px; margin-top: 4px; }
+    .guide-warn { padding: 10px 12px; border-radius: 8px; background: rgba(255,184,0,0.1); border: 1px solid var(--amber); font-size: 12.5px; line-height: 1.55; }
+    .guide-warn strong { color: var(--amber); }
+
     .voice-banner {
       display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 950;
       padding: 8px 16px; border-radius: 99px; background: rgba(20, 4, 10, 0.94);
@@ -257,7 +305,6 @@
     }
     .voice-banner.show { display: block; }
 
-    /* 모바일 반응형 */
     @media (max-width: 820px) {
       .day-ruler span:not(.near) { display: none; }
       .core-grid { grid-template-columns: 1fr !important; }
@@ -319,23 +366,21 @@
       <div class="p-acts">
         <span id="mini-pill" class="mini-pill">⏱ <span id="mini-txt">00:00</span></span>
         <button id="btn-voice" type="button" class="btn sm" title="음성 명령">🎙</button>
-        <button id="btn-gemini-top" type="button" class="btn sm primary" title="Gemini 팝업">✨ AI</button>
+        <button id="btn-gemini-top" type="button" class="btn sm primary" title="내장 AI 채팅">✨ AI</button>
         <button id="btn-settings" type="button" class="btn sm" title="설정">⚙ 설정</button>
       </div>
     </header>
 
     <main class="shell">
-      <!-- 1. 통합 CMD 커맨드 + 검색창 -->
       <section class="cmd-wrap">
         <div class="panel cmd-box">
           <span class="cmd-prefix" id="cmd-prompt">JARVIS></span>
-          <input id="cmd-input" type="text" placeholder="검색 또는 명령 (todo, memo, timer 25m, add 할일, spin, gemini 질문) · Ctrl+K" autocomplete="off" />
+          <input id="cmd-input" type="text" placeholder="검색 또는 명령 (todo, memo, timer 25m, add 할일, api, gemini 질문) · Ctrl+K" autocomplete="off" />
           <button id="cmd-run" type="button" class="btn sm primary">실행</button>
         </div>
         <div id="cmd-results" class="cmd-results"></div>
       </section>
 
-      <!-- 2. 핵심 코어: 시간 + 개별문서 4개 앱 + 타이머 -->
       <section class="core-grid">
         <div class="panel hub-panel">
           <div class="hub-stage">
@@ -376,7 +421,6 @@
           </div>
         </div>
 
-        <!-- 타이머 & 스톱워치 -->
         <article class="panel">
           <div class="p-head">
             <div class="p-title"><span class="dot"></span>TIMER / STOPWATCH</div>
@@ -429,24 +473,21 @@
         </article>
       </section>
 
-      <!-- 3. 자비스 모드 커스텀 위젯 슬롯 (기본 비어있음 -> 위젯 편집으로 추가) -->
       <section id="custom-widgets"></section>
     </main>
 
-    <!-- 하단 도구 서랍 바 (개별 문서 없는 도구들 + 위젯 편집) -->
     <nav class="bottom-dock" aria-label="보조 도구">
       <button type="button" class="btn sm" data-open-tool="dday">📅 D-Day</button>
       <button type="button" class="btn sm" data-open-tool="wheel">🎯 돌림판</button>
       <button type="button" class="btn sm" data-open-tool="stats">📊 루틴통계</button>
       <button type="button" class="btn sm" data-open-tool="ascii">🖼 아스키</button>
-      <button type="button" class="btn sm primary" id="btn-gemini-dock">✨ Gemini</button>
+      <button type="button" class="btn sm primary" id="btn-gemini-dock">✨ AI</button>
       <button type="button" class="btn sm only-jarvis" id="btn-edit-widgets">🧩 위젯편집</button>
     </nav>
   </div>
 
-  <!-- ===================== 숨겨진 보조 위젯 뱅크 (단일 DOM 이동 방식) ===================== -->
+  <!-- ===================== 숨겨진 보조 위젯 뱅크 ===================== -->
   <div id="widget-bank" style="display:none;">
-    <!-- D-Day -->
     <article class="panel" id="w-dday" data-wid="dday">
       <div class="edit-bar">
         <span>📅 D-Day</span>
@@ -473,7 +514,6 @@
       <div id="dday-list" class="dday-list"></div>
     </article>
 
-    <!-- 돌림판 -->
     <article class="panel" id="w-wheel" data-wid="wheel">
       <div class="edit-bar">
         <span>🎯 돌림판</span>
@@ -502,7 +542,6 @@
       <label style="font-size:11.5px; color:var(--dim); cursor:pointer;"><input id="w-ex" type="checkbox" /> 당첨 항목 자동 제외</label>
     </article>
 
-    <!-- 주간/월간 루틴 통계 바 -->
     <article class="panel" id="w-stats" data-wid="stats">
       <div class="edit-bar">
         <span>📊 루틴 통계</span>
@@ -520,7 +559,6 @@
       <div id="stats-content"></div>
     </article>
 
-    <!-- 아스키 아트 -->
     <article class="panel" id="w-ascii" data-wid="ascii">
       <div class="edit-bar">
         <span>🖼 아스키</span>
@@ -555,8 +593,7 @@
     </article>
   </div>
 
-  <!-- ===================== 모달들 ===================== -->
-  <!-- 1. 보조 도구 팝업 모달 -->
+  <!-- ===================== 모달 1: 보조 도구 팝업 ===================== -->
   <div id="tool-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -570,7 +607,7 @@
     </div>
   </div>
 
-  <!-- 2. 설정 모달 (⚙) -->
+  <!-- ===================== 모달 2: 설정 (⚙) ===================== -->
   <div id="settings-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -585,6 +622,31 @@
             <button type="button" class="btn sm" id="set-theme-friday">F.R.I.D.A.Y.</button>
           </div>
         </div>
+
+        <div class="set-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>✨ Gemini AI API 설정 (비공개 레포 동기화)</strong>
+              <div id="set-api-status" style="font-size:11px; color:var(--dim);">키 미등록 · 저장 시 ai_config.json에 동기화</div>
+            </div>
+            <button type="button" class="btn sm" id="btn-open-api-guide">📘 API 하는법</button>
+          </div>
+          <div class="api-inline">
+            <input id="set-api-key" class="field" type="password" placeholder="AIza... 로 시작하는 Gemini API 키 입력" autocomplete="off" />
+            <button type="button" class="btn sm" id="btn-toggle-key">보기</button>
+            <button type="button" class="btn sm primary" id="btn-save-api">레포 저장</button>
+            <button type="button" class="btn sm danger" id="btn-del-api">삭제</button>
+          </div>
+          <div class="api-inline">
+            <input id="set-api-model" class="field" type="text" placeholder="모델 ID (예: gemini-2.5-flash)" />
+            <select id="set-api-model-sel" class="sel" style="display:none;"><option value="">불러온 모델 선택</option></select>
+            <button type="button" class="btn sm" id="btn-load-models">↻ 모델 불러오기</button>
+          </div>
+          <div style="font-size:10.5px; color:var(--dim);">
+            ※ 키는 비공개 레포의 <code>ai_config.json</code>에 가볍게 난독화(역순+Base64)되어 저장됩니다. 암호화는 아니므로 반드시 비공개 레포로 유지하세요.
+          </div>
+        </div>
+
         <div class="set-row">
           <div><strong>PC 음성 인식 단축키</strong><div style="font-size:11px; color:var(--dim);">입력창 밖에서 누르면 마이크 켜짐</div></div>
           <button type="button" class="btn sm primary" id="set-voice-key">현재: F (변경)</button>
@@ -606,7 +668,7 @@
           </div>
         </div>
         <div class="set-row">
-          <div><strong>올인원 백업 & 정규 전환</strong><div style="font-size:11px; color:var(--dim);">비로그인 데이터를 파일로 내려받아 정규 계정에 이관</div></div>
+          <div><strong>올인원 백업 & 정규 전환</strong><div style="font-size:11px; color:var(--dim);">백업 파일은 개인 보관용으로만 다뤄주세요</div></div>
           <div class="p-acts">
             <button type="button" class="btn sm" id="btn-export-all">⬇ 올인원 다운</button>
             <button type="button" class="btn sm primary" id="btn-import-all">⬆ 불러오기</button>
@@ -633,31 +695,128 @@
     </div>
   </div>
 
-  <!-- 3. Gemini AI 팝업 HUD (비암호화 메모·일정 컨텍스트 자동 연동) -->
+  <!-- ===================== 모달 3: 내장 AI 채팅 (멀티 채널 + 델타 전송 + 직접 수정) ===================== -->
   <div id="gemini-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
-        <div class="p-title">✨ GEMINI AI POPUP (메모 · 일정 연동)</div>
-        <button type="button" class="btn sm" data-close="gemini-modal">닫기</button>
+        <div class="p-title">
+          ✨ 내장 AI 채팅
+          <span id="ai-model-chip" class="status-chip">미설정</span>
+          <span id="ai-sync-chip" class="status-chip">대화 대기</span>
+        </div>
+        <div class="p-acts">
+          <button type="button" class="btn sm" id="btn-ai-guide">? API</button>
+          <button type="button" class="btn sm" id="btn-ai-cfg">⚙ 키</button>
+          <button type="button" class="btn sm" id="btn-ai-resend" title="다음 전송 때 이 채널의 모든 파일을 다시 전송">↻ 전체재전송</button>
+          <button type="button" class="btn sm danger" id="btn-ai-clear" title="현재 채널 대화만 비우기">새 대화</button>
+          <button type="button" class="btn sm" data-close="gemini-modal">닫기</button>
+        </div>
       </div>
       <div class="modal-body">
-        <div style="font-size:12px; color:var(--dim);">
-          질문을 입력하면 암호화되지 않은 일반 메모·할 일 요약을 자동으로 묶어 Gemini 팝업창으로 보냅니다.
+        <!-- 채팅 채널 선택/관리 바 -->
+        <div id="ai-channel-bar" class="ai-ch-bar">
+          <div id="ai-channel-list" class="ai-ch-list"></div>
+          <div class="ai-ch-acts">
+            <button type="button" class="btn sm primary" id="btn-ch-new" title="새 채팅 채널 만들기">+ 채널</button>
+            <button type="button" class="btn sm icon" id="btn-ch-rename" title="현재 채널 이름 변경">✏</button>
+            <button type="button" class="btn sm danger icon" id="btn-ch-del" title="현재 채널 삭제">🗑</button>
+          </div>
         </div>
-        <input id="g-question" class="field" type="text" placeholder="질문 입력 (예: 오늘 남은 일정 우선순위 정리해줘)" />
-        <label style="font-size:11.5px; color:var(--cyan);">
-          <input id="g-include-ctx" type="checkbox" checked /> 내 일반 메모 & 일정 요약 함께 포함 (시크릿 제외)
-        </label>
-        <textarea id="g-prompt-preview" class="field g-ctx-box" readonly></textarea>
-        <div class="p-acts" style="justify-content:flex-end;">
-          <button type="button" class="btn sm" id="g-copy-only">📋 프롬프트만 복사</button>
-          <button type="button" class="btn primary" id="g-launch">✨ 복사 후 Gemini 팝업 열기 ↗</button>
+
+        <div id="ai-nokey-bar" class="ai-nokey-bar">
+          <span>API 키가 없습니다. 키를 등록하면 이 창에서 대화하고 파일·HTML도 직접 수정할 수 있습니다.</span>
+          <div class="p-acts">
+            <button type="button" class="btn sm primary" id="ai-go-cfg">🔑 키 입력</button>
+            <button type="button" class="btn sm" id="ai-go-guide">📘 설명서</button>
+          </div>
+        </div>
+
+        <div id="ai-chat-log" class="ai-chat-log"></div>
+
+        <div class="ai-opt-row">
+          <div class="p-acts">
+            <label style="cursor:pointer;"><input id="ai-inc-ctx" type="checkbox" checked /> 파일 연동 (변경분만 전송·시크릿 제외)</label>
+            <label style="cursor:pointer;"><input id="ai-auto-tts" type="checkbox" checked /> 자동 TTS</label>
+          </div>
+          <div class="p-acts">
+            <span id="ai-delta-info" style="font-family:var(--mono); font-size:10.5px; color:var(--dim);"></span>
+            <button type="button" class="btn sm" id="ai-ext-fallback" title="키 없이 외부 웹으로 복사 후 열기">외부 웹 ↗</button>
+          </div>
+        </div>
+
+        <div class="ai-input-row">
+          <textarea id="ai-input" class="field" placeholder="질문이나 수정 요청 (예: 할일에 운동 추가해줘, HTML로 계산기 만들어줘)"></textarea>
+          <button type="button" class="btn primary" id="ai-send" style="height:44px; padding:0 16px;">전송</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 4. 휴지통 모달 -->
+  <!-- ===================== 모달 4: AI가 수정한 HTML 즉시 미리보기 ===================== -->
+  <div id="html-preview-modal" class="modal-bg">
+    <div class="panel modal-box">
+      <div class="p-head">
+        <div class="p-title" id="hp-title">👁 HTML 미리보기</div>
+        <div class="p-acts">
+          <a href="./sandbox/" class="btn sm">💻 실행기로</a>
+          <button type="button" class="btn sm primary" id="hp-newtab">↗ 새 탭</button>
+          <button type="button" class="btn sm" data-close="html-preview-modal">닫기</button>
+        </div>
+      </div>
+      <iframe id="hp-frame" title="AI HTML Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
+    </div>
+  </div>
+
+  <!-- ===================== 모달 5: 초보자용 API 발급 설명서 ===================== -->
+  <div id="api-guide-modal" class="modal-bg">
+    <div class="panel modal-box">
+      <div class="p-head">
+        <div class="p-title">📘 Gemini API 쉽게 따라하기 설명서</div>
+        <button type="button" class="btn sm" data-close="api-guide-modal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-step">
+          <h4>1. API 키가 뭔가요?</h4>
+          <p>구글 보안 정책상 Gemini 웹사이트 자체를 자비스 안에 그대로 넣을 수는 없어요. 대신 <strong>API 키</strong>를 등록하면, 자비스가 이 창 안에서 직접 AI와 대화하고 할 일·메모·HTML 파일까지 추가·수정해 줄 수 있어요.</p>
+        </div>
+        <div class="guide-step">
+          <h4>2. API 키 발급받기 & 레포 저장 (4단계)</h4>
+          <ol>
+            <li>아래 <strong>[Google AI Studio 열기 ↗]</strong> 버튼을 눌러 구글 계정으로 로그인합니다.</li>
+            <li><strong>API 키 받기(Get API key)</strong> → <strong>API 키 만들기(Create API key)</strong>를 누릅니다.</li>
+            <li>만들어진 <strong><code>AIza...</code> 문자열</strong>을 복사합니다.</li>
+            <li>자비스 <strong>[⚙ 설정]</strong> → <strong>Gemini AI API 설정</strong>에 붙여넣고 <strong>[레포 저장]</strong>을 누른 뒤, <strong>[↻ 모델 불러오기]</strong>로 모델을 선택하세요. 비공개 레포의 <code>ai_config.json</code>에 저장되어 다른 기기에서도 자동으로 불러옵니다.</li>
+          </ol>
+        </div>
+        <div class="guide-step">
+          <h4>3. 멀티 채널 & 토큰 절약·직접 수정 기능</h4>
+          <ul>
+            <li><strong>채팅 채널 전환:</strong> 상단 <strong>[+ 채널]</strong> 버튼으로 주제별 채널(예: 일상, HTML 제작)을 만들어 전환할 수 있으며, 각 채널은 별도의 대화와 파일 전송 상태를 유지합니다.</li>
+            <li><strong>변경분만 전송:</strong> 해당 채널에서 이미 보낸 뒤 수정되지 않은 메모·할 일·HTML 파일은 다음 질문 때 다시 보내지 않습니다.</li>
+            <li><strong>직접 추가·수정·HTML 제작:</strong> 할 일, 루틴, D-Day, 시청기록, 일반 메모(<code>.txt</code>), HTML 파일(<code>sandboxes/*.html</code>)을 채팅으로 바로 만들거나 수정할 수 있습니다. (삭제는 48시간 휴지통 이동)</li>
+            <li><strong>시크릿 보호:</strong> <code>secret/</code>(메모장2) 문서는 AI가 절대 읽거나 수정하지 않습니다.</li>
+          </ul>
+        </div>
+        <div class="guide-step">
+          <h4>4. 보안 & 오류 확인</h4>
+          <ul>
+            <li><strong>비공개 레포 필수:</strong> <code>ai_config.json</code>은 가벼운 난독화(역순+Base64)만 적용되므로 암호화 저장이 아닙니다. 반드시 비공개 레포로만 운영하고 키를 공유하지 마세요.</li>
+            <li><strong>404 모델 오류:</strong> <strong>[↻ 모델 불러오기]</strong>로 현재 키에서 지원하는 모델을 다시 고르세요.</li>
+            <li><strong>429 한도 오류:</strong> 무료 등급 기준 요청이 잠시 몰린 경우이니 조금 기다린 뒤 다시 보내세요.</li>
+          </ul>
+        </div>
+        <div class="guide-warn">
+          <strong>팁:</strong> API 키 없이 쓸 때는 채팅창의 <strong>[외부 웹 ↗]</strong> 버튼으로 일반 메모·일정 요약과 질문을 복사해 외부 Gemini 창을 열 수 있습니다.
+        </div>
+        <div class="p-acts" style="justify-content:flex-end;">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn sm">Google AI Studio 열기 ↗</a>
+          <button type="button" class="btn sm primary" id="guide-go-settings">⚙ API 키 입력하러 가기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 모달 6: 휴지통 ===================== -->
   <div id="trash-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -676,18 +835,849 @@
       'use strict';
       const $ = (id) => document.getElementById(id);
 
-      let ddayData = [], trashData = [], todosCache = { items: [], routines: {} };
+      const AI_CFG_KEY = 'jarvis_gemini_api_v1';
+      const AI_CFG_PATH = 'ai_config.json';
+      const AI_CHAT_KEY = 'jarvis_ai_chat_v3';
+      const AI_CHAT_LEGACY_KEY = 'jarvis_ai_chat_v2';
+      const AI_CHAT_PATH = 'ai_chat.json';
+      const MAX_API_MSGS = 30;
+      const MAX_STORED_MSGS_PER_CH = 30;
+      const MAX_FILE_CHARS = 42000;
+      const MAX_CHAT_BYTES = 450000;
+      const ACTION_RE = /```jarvis_actions\s*([\s\S]*?)```/gi;
+
+      let ddayData = [], ddaySha = null;
+      let trashData = [], todosSha = null, wlSha = null;
+      let todosCache = { items: [], routines: { daily: '', weekly: '', monthly: '' } };
       let notesIndex = [], watchlistCache = [], sandboxIndex = [], vaultEncCache = null;
       let ddayDirty = false, ddayHistory = null, activeModalTool = null;
       let deferredPwaPrompt = null, awaitingVoiceKey = false, recognition = null, isListening = false;
 
+      let aiCfgSha = null, aiCfgSyncedRepo = false;
+      let aiChatSha = null;
+      let aiChatStore = {
+        version: 3, updatedAt: 0, activeChannelId: 'ch_main',
+        channels: [{ id: 'ch_main', name: '기본 채널', updatedAt: 0, messages: [] }]
+      };
+      let aiBusy = false, forceResendAll = false, lastPreviewCode = '';
+
       window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPwaPrompt = e; });
 
+      /* ================= 경량 유틸 ================= */
+      function fnvHash(str) {
+        const s = String(str || '');
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'h' + (h >>> 0).toString(16) + '_' + s.length;
+      }
+
+      function encodeKeyForRepo(raw) {
+        const rev = String(raw || '').split('').reverse().join('');
+        try { return btoa(unescape(encodeURIComponent(rev))); } catch (_) { return btoa(rev); }
+      }
+
+      function decodeKeyFromRepo(obj) {
+        if (!obj || typeof obj !== 'object') return '';
+        if (obj.keyEnc) {
+          try { return decodeURIComponent(escape(atob(obj.keyEnc))).split('').reverse().join(''); }
+          catch (_) { return ''; }
+        }
+        return String(obj.key || '');
+      }
+
+      function safeName(raw, ext, fallbackPrefix) {
+        let s = String(raw || '').trim().split(/[\\/]/).pop().replace(/\.\.+/g, '').replace(/[\\/:*?"<>|]/g, '_').trim();
+        if (!s) s = `${fallbackPrefix}_${Date.now()}`;
+        if (ext === 'txt' && !/\.txt$/i.test(s)) s += '.txt';
+        if (ext === 'html' && !/\.html?$/i.test(s)) s += '.html';
+        return s;
+      }
+
+      function isSecretPath(p) { return /(^|\/)secret(\/|$)/i.test(String(p || '')); }
+
+      function todayStr() {
+        const d = new Date(), p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      }
+
+      /* ================= API 설정 (레포 ai_config.json + localStorage) ================= */
+      function getAiCfgLocal() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}');
+          return Object.assign({ key: '', model: 'gemini-2.5-flash', autoTts: true, includeCtx: true }, parsed);
+        } catch (_) {
+          return { key: '', model: 'gemini-2.5-flash', autoTts: true, includeCtx: true };
+        }
+      }
+
+      function setAiCfgLocal(partial) {
+        const next = Object.assign(getAiCfgLocal(), partial || {});
+        try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(next)); } catch (_) {}
+        syncAiUiState();
+        return next;
+      }
+
+      async function loadAiCfgFromRepo() {
+        try {
+          const res = await Jarvis.gh.getJson(AI_CFG_PATH, null);
+          aiCfgSha = res.sha || null;
+          if (res.data && typeof res.data === 'object') {
+            const repoKey = decodeKeyFromRepo(res.data);
+            setAiCfgLocal({
+              key: repoKey,
+              model: res.data.model || 'gemini-2.5-flash',
+              autoTts: res.data.autoTts !== false,
+              includeCtx: res.data.includeCtx !== false
+            });
+            aiCfgSyncedRepo = Boolean(repoKey) && !res.fromCache;
+          } else {
+            aiCfgSyncedRepo = false;
+          }
+        } catch (_) { aiCfgSyncedRepo = false; }
+        syncAiUiState();
+      }
+
+      async function saveAiCfgToRepo(partial) {
+        const next = setAiCfgLocal(partial);
+        if (!navigator.onLine && !Jarvis.auth.isGuest()) {
+          Jarvis.ui.toast('오프라인이라 로컬에만 임시 저장됐습니다.', 'warn');
+          return false;
+        }
+        try {
+          const payload = {
+            version: 1,
+            keyEnc: next.key ? encodeKeyForRepo(next.key) : '',
+            model: next.model || 'gemini-2.5-flash',
+            autoTts: next.autoTts !== false,
+            includeCtx: next.includeCtx !== false,
+            updatedAt: Date.now()
+          };
+          const saved = await Jarvis.gh.putJson(AI_CFG_PATH, payload, 'Jarvis: AI 설정 저장', aiCfgSha);
+          aiCfgSha = saved.sha; aiCfgSyncedRepo = !Jarvis.auth.isGuest();
+          syncAiUiState();
+          return true;
+        } catch (err) {
+          Jarvis.ui.toast('레포 저장 실패(로컬 유지): ' + err.message, 'error', 3600);
+          return false;
+        }
+      }
+
+      async function deleteAiCfgFromRepo() {
+        setAiCfgLocal({ key: '' }); aiCfgSyncedRepo = false;
+        try {
+          if (aiCfgSha || Jarvis.auth.isGuest()) {
+            await Jarvis.gh.deleteFile(AI_CFG_PATH, 'Jarvis: AI 키 삭제', aiCfgSha);
+            aiCfgSha = null;
+          }
+        } catch (_) {}
+        syncAiUiState();
+      }
+
+      function syncAiUiState() {
+        const cfg = getAiCfgLocal(), hasKey = Boolean(cfg.key);
+        $('set-api-key').value = cfg.key;
+        $('set-api-model').value = cfg.model || 'gemini-2.5-flash';
+        if (hasKey) {
+          const where = Jarvis.auth.isGuest() ? '로컬 저장됨' : (aiCfgSyncedRepo ? '레포 동기화됨 ✓' : '로컬만 있음 · [레포 저장] 눌러 동기화');
+          $('set-api-status').textContent = `키 등록됨 (${cfg.key.slice(0, 6)}...) · ${where}`;
+          $('set-api-status').style.color = aiCfgSyncedRepo ? 'var(--green)' : 'var(--amber)';
+        } else {
+          $('set-api-status').textContent = '키 미등록 · 저장 시 ai_config.json에 동기화';
+          $('set-api-status').style.color = 'var(--dim)';
+        }
+        $('ai-model-chip').textContent = hasKey ? (cfg.model || 'gemini-2.5-flash') : '키 미설정';
+        $('ai-nokey-bar').classList.toggle('show', !hasKey);
+        $('ai-auto-tts').checked = cfg.autoTts !== false;
+        $('ai-inc-ctx').checked = cfg.includeCtx !== false;
+      }
+
+      async function loadGeminiModels() {
+        const key = $('set-api-key').value.trim() || getAiCfgLocal().key;
+        if (!key) return Jarvis.ui.toast('먼저 API 키를 입력해 주세요.', 'warn');
+        const btn = $('btn-load-models');
+        btn.disabled = true; btn.textContent = '불러오는 중...';
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+          const data = await res.json().catch(() => null);
+          if (!res.ok) throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
+          const models = (data && Array.isArray(data.models) ? data.models : [])
+            .filter((m) => m.name && /gemini/i.test(m.name) && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => m.name.replace(/^models\//, ''));
+          models.sort((a, b) => (/flash/i.test(b) - /flash/i.test(a)) || a.localeCompare(b));
+          if (!models.length) throw new Error('사용 가능한 Gemini 텍스트 모델을 찾지 못했습니다.');
+          const sel = $('set-api-model-sel');
+          sel.innerHTML = models.map((m) => `<option value="${Jarvis.ui.escapeHtml(m)}">${Jarvis.ui.escapeHtml(m)}</option>`).join('');
+          sel.style.display = 'inline-block';
+          const cur = $('set-api-model').value.trim();
+          const chosen = models.includes(cur) ? cur : models[0];
+          sel.value = chosen; $('set-api-model').value = chosen;
+          await saveAiCfgToRepo({ key, model: chosen });
+          Jarvis.ui.toast(`모델 ${models.length}개 불러옴 · 레포 저장 완료`, 'success');
+        } catch (err) {
+          Jarvis.ui.toast('모델 불러오기 실패: ' + err.message, 'error', 4000);
+        } finally {
+          btn.disabled = false; btn.textContent = '↻ 모델 불러오기';
+        }
+      }
+
+      /* ================= 멀티 채널 채팅 저장/복원 (ai_chat.json v3 + v2 자동 마이그레이션) ================= */
+      function makeChannel(name) {
+        return {
+          id: 'ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          name: String(name || '새 채널').trim().slice(0, 24) || '새 채널',
+          updatedAt: Date.now(),
+          messages: []
+        };
+      }
+
+      function normalizeChatData(raw) {
+        if (raw && Array.isArray(raw.channels) && raw.channels.length) {
+          const channels = raw.channels.map((c, idx) => ({
+            id: c && c.id ? String(c.id) : ('ch_' + idx),
+            name: c && c.name ? String(c.name).slice(0, 24) : ('채널 ' + (idx + 1)),
+            updatedAt: Number((c && c.updatedAt) || 0),
+            messages: Array.isArray(c && c.messages) ? c.messages : []
+          }));
+          const activeChannelId = channels.some((c) => c.id === raw.activeChannelId) ? raw.activeChannelId : channels[0].id;
+          return { version: 3, updatedAt: Number(raw.updatedAt || 0), activeChannelId, channels };
+        }
+        // v2 단일 대화 자동 마이그레이션
+        if (raw && Array.isArray(raw.messages)) {
+          const ts = Number(raw.updatedAt || 0);
+          return {
+            version: 3, updatedAt: ts, activeChannelId: 'ch_main',
+            channels: [{ id: 'ch_main', name: '기본 채널', updatedAt: ts, messages: raw.messages }]
+          };
+        }
+        return {
+          version: 3, updatedAt: 0, activeChannelId: 'ch_main',
+          channels: [{ id: 'ch_main', name: '기본 채널', updatedAt: 0, messages: [] }]
+        };
+      }
+
+      function getActiveChannel() {
+        let ch = aiChatStore.channels.find((c) => c.id === aiChatStore.activeChannelId);
+        if (!ch) {
+          if (!aiChatStore.channels.length) aiChatStore.channels.push(makeChannel('기본 채널'));
+          ch = aiChatStore.channels[0];
+          aiChatStore.activeChannelId = ch.id;
+        }
+        return ch;
+      }
+
+      function readLocalChat() {
+        try {
+          const v3 = JSON.parse(localStorage.getItem(AI_CHAT_KEY) || 'null');
+          if (v3) return normalizeChatData(v3);
+          const v2 = JSON.parse(localStorage.getItem(AI_CHAT_LEGACY_KEY) || 'null');
+          if (v2) return normalizeChatData(v2);
+        } catch (_) {}
+        return normalizeChatData(null);
+      }
+
+      function writeLocalChat() {
+        try { localStorage.setItem(AI_CHAT_KEY, JSON.stringify(aiChatStore)); } catch (_) {}
+      }
+
+      function trimChatStore() {
+        aiChatStore.channels.forEach((c) => {
+          if (c.messages.length > MAX_STORED_MSGS_PER_CH) {
+            c.messages = c.messages.slice(c.messages.length - MAX_STORED_MSGS_PER_CH);
+          }
+        });
+        let guard = 0;
+        while (JSON.stringify(aiChatStore).length > MAX_CHAT_BYTES && guard < 120) {
+          guard++;
+          // 가장 메시지가 많은 채널(동일하면 비활성 우선)의 오래된 메시지부터 제거
+          const sorted = aiChatStore.channels.slice().filter((c) => c.messages.length > 0).sort((a, b) => {
+            if (b.messages.length !== a.messages.length) return b.messages.length - a.messages.length;
+            return (a.id === aiChatStore.activeChannelId ? 1 : 0) - (b.id === aiChatStore.activeChannelId ? 1 : 0);
+          });
+          if (!sorted.length) break;
+          sorted[0].messages.shift();
+        }
+      }
+
+      function updateSyncChip() {
+        const ch = getActiveChannel();
+        $('ai-sync-chip').textContent = `채널 ${aiChatStore.channels.length}개 · ${ch.messages.length}건`;
+      }
+
+      function updateChannelDeltaPreview() {
+        const ch = getActiveChannel();
+        const win = ch.messages.filter((m) => !m.error).slice(-(MAX_API_MSGS - 1));
+        const sentCount = Object.keys(getAlreadySentMap(win)).length;
+        $('ai-delta-info').textContent = forceResendAll
+          ? '다음 전송 시 전체 파일 재전송'
+          : (sentCount ? `기전송 추적 ${sentCount}개` : '');
+      }
+
+      function renderChannelBar() {
+        const activeId = getActiveChannel().id;
+        $('ai-channel-list').innerHTML = aiChatStore.channels.map((c) =>
+          `<button type="button" class="ai-ch-tab ${c.id === activeId ? 'active' : ''}" data-ch-id="${Jarvis.ui.escapeHtml(c.id)}">` +
+          `<span># ${Jarvis.ui.escapeHtml(c.name)}</span>` +
+          `<span class="ai-ch-cnt">${c.messages.length}</span></button>`
+        ).join('');
+        updateSyncChip();
+      }
+
+      function switchChannel(chId) {
+        if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 채널을 바꿀 수 없습니다.', 'warn');
+        if (!aiChatStore.channels.some((c) => c.id === chId)) return;
+        if (aiChatStore.activeChannelId === chId) return;
+        aiChatStore.activeChannelId = chId;
+        forceResendAll = false;
+        Jarvis.tts.stop();
+        writeLocalChat();
+        renderChannelBar();
+        renderAiChat();
+        updateChannelDeltaPreview();
+      }
+
+      async function createNewChannel() {
+        if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 채널을 만들 수 없습니다.', 'warn');
+        const name = prompt('새 채팅 채널 이름을 입력하세요:', `채널 ${aiChatStore.channels.length + 1}`);
+        if (name === null) return;
+        const ch = makeChannel(name.trim() || `채널 ${aiChatStore.channels.length + 1}`);
+        aiChatStore.channels.push(ch);
+        aiChatStore.activeChannelId = ch.id;
+        forceResendAll = false;
+        Jarvis.tts.stop();
+        renderChannelBar();
+        renderAiChat();
+        updateChannelDeltaPreview();
+        await persistAiChat();
+        Jarvis.ui.toast(`'# ${ch.name}' 채널을 만들었습니다.`, 'success');
+      }
+
+      async function renameActiveChannel() {
+        if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 이름을 바꿀 수 없습니다.', 'warn');
+        const ch = getActiveChannel();
+        const next = prompt('바꿀 채널 이름을 입력하세요:', ch.name);
+        if (next === null || !next.trim()) return;
+        ch.name = next.trim().slice(0, 24);
+        ch.updatedAt = Date.now();
+        renderChannelBar();
+        await persistAiChat();
+        Jarvis.ui.toast(`채널 이름이 '# ${ch.name}'(으)로 변경되었습니다.`, 'success');
+      }
+
+      async function deleteActiveChannel() {
+        if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 삭제할 수 없습니다.', 'warn');
+        const ch = getActiveChannel();
+        if (aiChatStore.channels.length <= 1) {
+          if (!ch.messages.length) return Jarvis.ui.toast('마지막 채널은 삭제할 수 없습니다.', 'warn');
+          if (!confirm(`마지막 채널('# ${ch.name}')은 지울 수 없습니다. 대신 대화 내용만 비울까요?`)) return;
+          ch.messages = []; ch.updatedAt = Date.now(); forceResendAll = false;
+          Jarvis.tts.stop(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+          await persistAiChat();
+          return;
+        }
+        if (!confirm(`'# ${ch.name}' 채널과 안의 대화(${ch.messages.length}건)를 삭제할까요?`)) return;
+        aiChatStore.channels = aiChatStore.channels.filter((c) => c.id !== ch.id);
+        aiChatStore.activeChannelId = aiChatStore.channels[0].id;
+        forceResendAll = false;
+        Jarvis.tts.stop();
+        renderChannelBar();
+        renderAiChat();
+        updateChannelDeltaPreview();
+        await persistAiChat();
+        Jarvis.ui.toast('채널을 삭제했습니다.', 'info');
+      }
+
+      async function loadAiChatFromRepo() {
+        const local = readLocalChat();
+        try {
+          const res = await Jarvis.gh.getJson(AI_CHAT_PATH, null);
+          aiChatSha = res.sha || null;
+          if (res.data) {
+            const remote = normalizeChatData(res.data);
+            if (!res.fromCache || remote.updatedAt >= local.updatedAt) {
+              // 로컬에 마지막으로 보던 채널 ID가 원격에도 있으면 유지
+              if (remote.channels.some((c) => c.id === local.activeChannelId)) {
+                remote.activeChannelId = local.activeChannelId;
+              }
+              aiChatStore = remote;
+              writeLocalChat();
+            } else {
+              aiChatStore = local;
+            }
+          } else {
+            aiChatStore = local;
+          }
+          $('ai-sync-chip').className = 'status-chip ok';
+        } catch (_) {
+          aiChatStore = local;
+          $('ai-sync-chip').className = 'status-chip offline';
+        }
+        renderChannelBar();
+        renderAiChat();
+        updateChannelDeltaPreview();
+      }
+
+      async function persistAiChat() {
+        trimChatStore();
+        aiChatStore.updatedAt = Date.now();
+        writeLocalChat();
+        updateSyncChip();
+        if (!navigator.onLine && !Jarvis.auth.isGuest()) {
+          $('ai-sync-chip').textContent = '로컬 임시저장';
+          $('ai-sync-chip').className = 'status-chip offline';
+          return;
+        }
+        try {
+          const saved = await Jarvis.gh.putJson(AI_CHAT_PATH, aiChatStore, 'Jarvis: AI 채팅 채널 저장', aiChatSha);
+          aiChatSha = saved.sha;
+          $('ai-sync-chip').className = 'status-chip ok';
+        } catch (_) {
+          $('ai-sync-chip').textContent = '로컬 유지(재시도 필요)';
+          $('ai-sync-chip').className = 'status-chip offline';
+        }
+      }
+
+      /* ================= 변경분(델타) 컨텍스트 빌더 ================= */
+      function getAlreadySentMap(windowMsgs) {
+        const map = {};
+        if (forceResendAll) return map;
+        windowMsgs.forEach((m) => {
+          if (m.role !== 'user') return;
+          if (m.sentMap && typeof m.sentMap === 'object') {
+            Object.keys(m.sentMap).forEach((k) => { map[k] = m.sentMap[k]; });
+          }
+          if (Array.isArray(m.deletedKeys)) m.deletedKeys.forEach((k) => { delete map[k]; });
+        });
+        return map;
+      }
+
+      function clipFileContent(str) {
+        const s = String(str || '');
+        if (s.length <= MAX_FILE_CHARS) return s;
+        return s.slice(0, MAX_FILE_CHARS) + `\n/* ... (${s.length}자 중 앞 ${MAX_FILE_CHARS}자만 전송됨; 수정 시 html_patch 사용 권장) */`;
+      }
+
+      async function buildDeltaContext(windowMsgs, prevActionNote) {
+        const isForce = forceResendAll;
+        forceResendAll = false;
+        const alreadySent = isForce ? {} : getAlreadySentMap(windowMsgs);
+        const sentMap = {}, deletedKeys = [], sections = [];
+        let sentCount = 0, skipCount = 0;
+
+        if (prevActionNote) sections.push(`[직전 턴 작업 실행 결과]\n${prevActionNote}`);
+
+        const [tdRes, ddRes, wlRes, noteList, sbList] = await Promise.all([
+          Jarvis.gh.getJson('todos.json', { items: [], routines: { daily: '', weekly: '', monthly: '' } }),
+          Jarvis.gh.getJson('dday.json', []),
+          Jarvis.gh.getJson('notes/watchlist.json', []),
+          Jarvis.gh.listDir('notes'),
+          Jarvis.gh.listDir('sandboxes')
+        ]);
+        todosSha = tdRes.sha || todosSha;
+        todosCache = (tdRes.data && typeof tdRes.data === 'object') ? tdRes.data : { items: [], routines: { daily: '', weekly: '', monthly: '' } };
+        if (!Array.isArray(todosCache.items)) todosCache.items = [];
+        if (!todosCache.routines) todosCache.routines = { daily: '', weekly: '', monthly: '' };
+        ddaySha = ddRes.sha || ddaySha;
+        ddayData = Array.isArray(ddRes.data) ? ddRes.data : [];
+        wlSha = wlRes.sha || wlSha;
+        watchlistCache = Array.isArray(wlRes.data) ? wlRes.data : [];
+        notesIndex = (noteList || []).filter((f) => f.type === 'file' && /\.txt$/i.test(f.name) && !isSecretPath(f.path));
+        sandboxIndex = (sbList || []).filter((f) => f.type === 'file' && /\.html?$/i.test(f.name) && !isSecretPath(f.path));
+
+        const presentKeys = {};
+        [
+          { key: 'todos.json', obj: todosCache },
+          { key: 'dday.json', obj: ddayData },
+          { key: 'notes/watchlist.json', obj: watchlistCache }
+        ].forEach(({ key, obj }) => {
+          presentKeys[key] = true;
+          const text = JSON.stringify(obj), sig = fnvHash(text);
+          if (alreadySent[key] === sig) { skipCount++; return; }
+          sentMap[key] = sig; sentCount++;
+          sections.push(`[파일: ${key}]\n${clipFileContent(text)}`);
+        });
+
+        const fileEntries = [
+          ...notesIndex.map((f) => ({ key: f.path, sha: f.sha })),
+          ...sandboxIndex.map((f) => ({ key: f.path, sha: f.sha }))
+        ];
+        for (const item of fileEntries) {
+          presentKeys[item.key] = true;
+          const isLocalSha = String(item.sha || '').startsWith('local_');
+          if (!isLocalSha && item.sha && alreadySent[item.key] === item.sha) { skipCount++; continue; }
+          const f = await Jarvis.gh.getFile(item.key);
+          if (!f) continue;
+          const sig = isLocalSha ? fnvHash(f.content) : (f.sha || fnvHash(f.content));
+          if (alreadySent[item.key] === sig) { skipCount++; continue; }
+          sentMap[item.key] = sig; sentCount++;
+          sections.push(`[파일: ${item.key}]\n${clipFileContent(f.content)}`);
+        }
+
+        Object.keys(alreadySent).forEach((k) => {
+          if (!presentKeys[k]) { deletedKeys.push(k); sections.push(`[파일 삭제됨: ${k}]`); }
+        });
+
+        const parts = [];
+        if (sentCount > 0) parts.push(`전송 ${sentCount}개`);
+        if (skipCount > 0) parts.push(`생략(미변경) ${skipCount}개`);
+        if (deletedKeys.length > 0) parts.push(`삭제알림 ${deletedKeys.length}개`);
+        return { ctxBlock: sections.join('\n\n'), sentMap, deletedKeys, deltaNote: parts.join(' · ') };
+      }
+
+      /* ================= AI 직접 추가/수정/삭제 실행 엔진 ================= */
+      async function executeAiActions(rawActions) {
+        const list = Array.isArray(rawActions) ? rawActions : [rawActions];
+        const results = [];
+        let todosChanged = false, ddayChanged = false, wlChanged = false;
+        const trashQueue = [];
+
+        const findByIdOrText = (arr, id, matchVal, field) => {
+          if (id) { const exact = arr.find((x) => x.id === id); if (exact) return arr.indexOf(exact); }
+          if (matchVal) { const q = String(matchVal).toLowerCase(); return arr.findIndex((x) => String(x[field] || '').toLowerCase().includes(q)); }
+          return -1;
+        };
+
+        for (const a of list) {
+          if (!a || typeof a !== 'object') continue;
+          const act = String(a.action || '').trim().toLowerCase();
+          try {
+            if (isSecretPath(a.filename || a.path || '')) throw new Error('보안상 secret(메모장2)는 접근할 수 없습니다.');
+
+            if (act === 'todo_add') {
+              const text = String(a.text || '').trim(); if (!text) throw new Error('할 일 내용이 비어 있습니다.');
+              const id = 'td_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+              const date = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : todayStr();
+              const type = ['once', 'daily', 'weekly', 'monthly'].includes(a.type) ? a.type : 'once';
+              todosCache.items.unshift({ id, text, date, type, done: Boolean(a.done) });
+              todosChanged = true; results.push({ ok: true, summary: `할 일 추가: ${text} (${date}, id:${id})` });
+            } else if (act === 'todo_update') {
+              const idx = findByIdOrText(todosCache.items, a.id, a.matchText, 'text');
+              if (idx === -1) throw new Error(`할 일을 찾지 못함 (${a.id || a.matchText || '?'})`);
+              const it = todosCache.items[idx];
+              if (a.text != null) it.text = String(a.text).trim();
+              if (a.date != null && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) it.date = a.date;
+              if (typeof a.done === 'boolean') it.done = a.done;
+              if (['once', 'daily', 'weekly', 'monthly'].includes(a.type)) it.type = a.type;
+              todosChanged = true; results.push({ ok: true, summary: `할 일 수정: ${it.text} (${it.done ? '완료' : '미완료'}, ${it.date})` });
+            } else if (act === 'todo_delete') {
+              const idx = findByIdOrText(todosCache.items, a.id, a.matchText, 'text');
+              if (idx === -1) throw new Error(`삭제할 할 일을 찾지 못함`);
+              const [rm] = todosCache.items.splice(idx, 1);
+              todosChanged = true; trashQueue.push({ type: 'todo', title: `${rm.text} (${rm.date || ''})`, content: rm });
+              results.push({ ok: true, summary: `할 일 휴지통 이동: ${rm.text}` });
+            } else if (act === 'routine_set') {
+              if (!todosCache.routines) todosCache.routines = { daily: '', weekly: '', monthly: '' };
+              if (a.daily !== undefined) todosCache.routines.daily = String(a.daily).trim();
+              if (a.weekly !== undefined) todosCache.routines.weekly = String(a.weekly).trim();
+              if (a.monthly !== undefined) todosCache.routines.monthly = String(a.monthly).trim();
+              todosChanged = true; results.push({ ok: true, summary: '루틴 업데이트 완료' });
+            } else if (act === 'dday_add') {
+              const title = String(a.title || '').trim();
+              if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(a.date || '')) throw new Error('D-Day 제목과 YYYY-MM-DD 날짜가 필요합니다.');
+              const id = 'dd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+              ddayData.push({ id, title, date: a.date, pinned: Boolean(a.pinned) });
+              ddayChanged = true; results.push({ ok: true, summary: `D-Day 추가: ${title} (${a.date}, id:${id})` });
+            } else if (act === 'dday_update') {
+              const idx = findByIdOrText(ddayData, a.id, a.matchTitle, 'title');
+              if (idx === -1) throw new Error('D-Day를 찾지 못함');
+              const it = ddayData[idx];
+              if (a.title != null) it.title = String(a.title).trim();
+              if (a.date != null && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) it.date = a.date;
+              if (typeof a.pinned === 'boolean') it.pinned = a.pinned;
+              ddayChanged = true; results.push({ ok: true, summary: `D-Day 수정: ${it.title} (${it.date})` });
+            } else if (act === 'dday_delete') {
+              const idx = findByIdOrText(ddayData, a.id, a.matchTitle, 'title');
+              if (idx === -1) throw new Error('삭제할 D-Day를 찾지 못함');
+              const [rm] = ddayData.splice(idx, 1);
+              ddayChanged = true; trashQueue.push({ type: 'dday', title: `${rm.title} (${rm.date})`, content: rm });
+              results.push({ ok: true, summary: `D-Day 휴지통 이동: ${rm.title}` });
+            } else if (act === 'watchlist_add') {
+              const title = String(a.title || '').trim(); if (!title) throw new Error('시청기록 제목이 비어 있습니다.');
+              const id = 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+              const status = ['watching', 'hold', 'done'].includes(a.status) ? a.status : 'watching';
+              watchlistCache.unshift({ id, title, ep: Number(a.ep) || 0, time: String(a.time || '-'), status, updatedAt: Date.now() });
+              wlChanged = true; results.push({ ok: true, summary: `시청기록 추가: ${title} (${Number(a.ep) || 0}화)` });
+            } else if (act === 'watchlist_update') {
+              const idx = findByIdOrText(watchlistCache, a.id, a.matchTitle, 'title');
+              if (idx === -1) throw new Error('시청기록을 찾지 못함');
+              const it = watchlistCache[idx];
+              if (a.title != null) it.title = String(a.title).trim();
+              if (a.ep != null) it.ep = Number(a.ep) || 0;
+              if (a.time != null) it.time = String(a.time).trim() || '-';
+              if (['watching', 'hold', 'done'].includes(a.status)) it.status = a.status;
+              it.updatedAt = Date.now(); wlChanged = true;
+              results.push({ ok: true, summary: `시청기록 수정: ${it.title} (${it.ep}화 · ${it.time})` });
+            } else if (act === 'watchlist_delete') {
+              const idx = findByIdOrText(watchlistCache, a.id, a.matchTitle, 'title');
+              if (idx === -1) throw new Error('삭제할 시청기록을 찾지 못함');
+              const [rm] = watchlistCache.splice(idx, 1);
+              wlChanged = true; trashQueue.push({ type: 'watchlist', title: `${rm.title} (${rm.ep}화)`, content: rm });
+              results.push({ ok: true, summary: `시청기록 휴지통 이동: ${rm.title}` });
+            } else if (act === 'memo_write') {
+              const name = safeName(a.filename, 'txt', 'memo'), path = 'notes/' + name;
+              const existing = await Jarvis.gh.getFile(path);
+              const nextContent = a.mode === 'append' && existing
+                ? (existing.content + (existing.content.endsWith('\n') ? '' : '\n') + String(a.content || ''))
+                : String(a.content || '');
+              await Jarvis.gh.putFile(path, nextContent, `Jarvis AI: 메모 저장 (${name})`, existing ? existing.sha : null);
+              if (!notesIndex.some((n) => n.path === path)) notesIndex.push({ name, path, type: 'file' });
+              results.push({ ok: true, summary: `메모 저장됨: ${name} (${a.mode === 'append' ? '추가' : '작성/덮어쓰기'})` });
+            } else if (act === 'memo_delete') {
+              const name = safeName(a.filename, 'txt', 'memo'), path = 'notes/' + name;
+              const existing = await Jarvis.gh.getFile(path);
+              if (!existing) throw new Error(`메모를 찾지 못함: ${name}`);
+              trashQueue.push({ type: 'memo', title: name, path, content: existing.content });
+              await Jarvis.gh.deleteFile(path, `Jarvis AI: 메모 삭제 (${name})`, existing.sha);
+              notesIndex = notesIndex.filter((n) => n.path !== path);
+              results.push({ ok: true, summary: `메모 휴지통 이동: ${name}` });
+            } else if (act === 'html_write') {
+              const name = safeName(a.filename, 'html', 'page'), path = 'sandboxes/' + name;
+              const content = String(a.content || ''); if (!content.trim()) throw new Error('HTML 내용이 비어 있습니다.');
+              const existing = await Jarvis.gh.getFile(path);
+              const saved = await Jarvis.gh.putFile(path, content, `Jarvis AI: HTML 저장 (${name})`, existing ? existing.sha : null);
+              if (!sandboxIndex.some((s) => s.path === path)) sandboxIndex.push({ name, path, sha: saved.sha, type: 'file' });
+              results.push({ ok: true, summary: `HTML ${existing ? '수정' : '생성'}: ${name}`, htmlPath: path, htmlName: name });
+            } else if (act === 'html_patch') {
+              const name = safeName(a.filename, 'html', 'page'), path = 'sandboxes/' + name;
+              const existing = await Jarvis.gh.getFile(path);
+              if (!existing) throw new Error(`HTML 파일을 찾지 못함: ${name}`);
+              let updated = String(existing.content || '').replace(/\r\n/g, '\n');
+              const patches = Array.isArray(a.patches) ? a.patches : [{ find: a.find, replace: a.replace, replaceAll: a.replaceAll }];
+              let applied = 0;
+              for (const p of patches) {
+                const fStr = String(p.find || '').replace(/\r\n/g, '\n');
+                const rStr = String(p.replace != null ? p.replace : '');
+                if (!fStr || !updated.includes(fStr)) throw new Error(`${name}에서 치환할 원문(${fStr.slice(0, 30)}...)을 찾지 못했습니다.`);
+                updated = p.replaceAll ? updated.split(fStr).join(rStr) : updated.replace(fStr, rStr);
+                applied++;
+              }
+              const saved = await Jarvis.gh.putFile(path, updated, `Jarvis AI: HTML 패치 (${name})`, existing.sha);
+              const idx = sandboxIndex.findIndex((s) => s.path === path);
+              if (idx >= 0) sandboxIndex[idx].sha = saved.sha;
+              results.push({ ok: true, summary: `HTML 부분 수정(${applied}곳): ${name}`, htmlPath: path, htmlName: name });
+            } else if (act === 'html_delete') {
+              const name = safeName(a.filename, 'html', 'page'), path = 'sandboxes/' + name;
+              const existing = await Jarvis.gh.getFile(path);
+              if (!existing) throw new Error(`HTML 파일을 찾지 못함: ${name}`);
+              trashQueue.push({ type: 'sandbox', title: name, path, content: existing.content });
+              await Jarvis.gh.deleteFile(path, `Jarvis AI: HTML 삭제 (${name})`, existing.sha);
+              sandboxIndex = sandboxIndex.filter((s) => s.path !== path);
+              results.push({ ok: true, summary: `HTML 휴지통 이동: ${name}` });
+            } else if (act === 'timer_start') {
+              const sec = Math.max(1, Number(a.seconds) || 60); startTimerSeconds(sec);
+              results.push({ ok: true, summary: `타이머 시작: ${sec}초` });
+            } else {
+              results.push({ ok: false, summary: `알 수 없는 작업: ${act}` });
+            }
+          } catch (err) {
+            results.push({ ok: false, summary: `${act} 실패: ${err.message || err}` });
+          }
+        }
+
+        if (todosChanged) {
+          try { const s = await Jarvis.gh.putJson('todos.json', todosCache, 'Jarvis AI: 할 일 업데이트', todosSha); todosSha = s.sha; renderStats(); }
+          catch (e) { results.push({ ok: false, summary: 'todos.json 저장 실패: ' + e.message }); }
+        }
+        if (ddayChanged) {
+          try { const s = await Jarvis.gh.putJson('dday.json', ddayData, 'Jarvis AI: D-Day 업데이트', ddaySha); ddaySha = s.sha; setDdayDirty(false); renderDdays(); }
+          catch (e) { results.push({ ok: false, summary: 'dday.json 저장 실패: ' + e.message }); }
+        }
+        if (wlChanged) {
+          try { const s = await Jarvis.gh.putJson('notes/watchlist.json', watchlistCache, 'Jarvis AI: 시청기록 업데이트', wlSha); wlSha = s.sha; }
+          catch (e) { results.push({ ok: false, summary: 'watchlist.json 저장 실패: ' + e.message }); }
+        }
+        for (const t of trashQueue) { try { await Jarvis.trash.add(t, 'trash.json'); } catch (_) {} }
+        if (trashQueue.length) {
+          try { trashData = await Jarvis.trash.load('trash.json'); $('trash-cnt').textContent = String(trashData.length); } catch (_) {}
+        }
+        return results;
+      }
+
+      /* ================= Gemini API 통신 ================= */
+      function buildSystemPrompt(isFri, channelName) {
+        const persona = isFri
+          ? '너는 F.R.I.D.A.Y.라는 개인 HUD AI 비서다. 한국어로 간결하고 명확하며 차분하게 답하라.'
+          : '너는 J.A.R.V.I.S.라는 개인 HUD AI 비서다. 한국어로 간결하고 똑똑하며 정중하게 답하라.';
+
+        return persona + `\n\n[오늘 날짜: ${todayStr()} | 현재 채널: # ${channelName}]\n` +
+`[파일 컨텍스트 규칙]
+- 대화 중 [파일: ...] 블록으로 제공된 데이터는 변경되지 않는 한 이후 턴에 다시 전송되지 않는다. 이전 대화에 전달된 파일 내용을 그대로 기억하고 활용하라.
+- [파일 삭제됨: ...]이 오면 해당 파일은 사라진 것이다.
+- secret/(메모장2) 문서는 보안상 접근 불가하다.
+
+[데이터 추가·수정·삭제·HTML 제작 규칙]
+사용자가 할 일, 루틴, D-Day, 시청기록, 메모(.txt), HTML 파일(sandboxes/*.html), 타이머의 추가/수정/삭제/생성을 요청할 때만 응답 맨 끝에 아래 형식의 코드블록을 딱 하나 출력하라. 일반 질문에는 출력하지 마라.
+\`\`\`jarvis_actions
+[
+  {"action":"todo_add","text":"내용","date":"YYYY-MM-DD","type":"once"},
+  {"action":"todo_update","id":"td_...","matchText":"키워드","text":"수정내용","date":"YYYY-MM-DD","done":true},
+  {"action":"todo_delete","id":"td_...","matchText":"키워드"},
+  {"action":"routine_set","daily":"...","weekly":"...","monthly":"..."},
+  {"action":"dday_add","title":"제목","date":"YYYY-MM-DD","pinned":false},
+  {"action":"dday_update","id":"dd_...","matchTitle":"키워드","title":"...","date":"YYYY-MM-DD","pinned":true},
+  {"action":"dday_delete","id":"dd_...","matchTitle":"키워드"},
+  {"action":"watchlist_add","title":"제목","ep":1,"time":"00:00","status":"watching"},
+  {"action":"watchlist_update","id":"wl_...","matchTitle":"키워드","ep":2,"time":"12:34","status":"watching"},
+  {"action":"watchlist_delete","id":"wl_...","matchTitle":"키워드"},
+  {"action":"memo_write","filename":"파일명.txt","mode":"replace 또는 append","content":"내용"},
+  {"action":"memo_delete","filename":"파일명.txt"},
+  {"action":"html_write","filename":"파일명.html","content":"완전한 단일 HTML/CSS/JS 코드"},
+  {"action":"html_patch","filename":"파일명.html","find":"원본코드","replace":"바꿀코드"},
+  {"action":"html_delete","filename":"파일명.html"},
+  {"action":"timer_start","seconds":1500}
+]
+\`\`\`
+규칙: 필요한 작업 객체만 남기고 출력하라. 기존 HTML 일부 수정은 html_patch(원문 정확히 일치)를 우선 쓰고, 새 파일이나 대규모 개편은 html_write로 완전한 코드를 넣는다. 실제 결과는 다음 턴 [직전 턴 작업 실행 결과]로 돌아오므로 단정짓지 말고 "적용을 요청했습니다"처럼 짧게 안내하라.`;
+      }
+
+      function buildGeminiContents(windowMsgs) {
+        const raw = [];
+        windowMsgs.forEach((m) => {
+          if (m.error) return;
+          const role = m.role === 'model' ? 'model' : 'user';
+          const text = role === 'user' ? (m.ctxBlock ? m.ctxBlock + '\n\n[사용자 메시지]\n' + m.text : m.text) : m.text;
+          if (!text) return;
+          if (raw.length && raw[raw.length - 1].role === role) raw[raw.length - 1].parts[0].text += '\n\n' + text;
+          else raw.push({ role, parts: [{ text }] });
+        });
+        while (raw.length && raw[0].role !== 'user') raw.shift();
+        return raw;
+      }
+
+      function formatAiText(raw) {
+        return String(raw || '').split(/```([\s\S]*?)```/g).map((part, i) => {
+          if (i % 2 === 1) return '<pre class="ai-pre">' + Jarvis.ui.escapeHtml(part.replace(/^[a-zA-Z0-9_-]*\n/, '').trim()) + '</pre>';
+          let s = Jarvis.ui.escapeHtml(part);
+          s = s.replace(/`([^`\n]+)`/g, '<code class="ai-code">$1</code>');
+          s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+          return s.replace(/\n/g, '<br>');
+        }).join('');
+      }
+
+      function cleanForTts(raw) {
+        return String(raw || '').replace(/```[\s\S]*?```/g, ' 코드는 화면을 확인해 주세요. ').replace(/[`*#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 320);
+      }
+
+      function renderAiChat() {
+        const log = $('ai-chat-log'), ch = getActiveChannel(), msgs = ch.messages;
+        const modeLabel = Jarvis.settings.get().theme === 'friday' ? 'F.R.I.D.A.Y.' : 'J.A.R.V.I.S.';
+        if (!msgs.length && !aiBusy) {
+          log.innerHTML = `<div class="empty"><strong># ${Jarvis.ui.escapeHtml(ch.name)}</strong> 채널이 준비되었습니다.<br>상단 <strong>[+ 채널]</strong>로 주제별 채널을 만들어 전환할 수 있으며, 이미 보낸 미변경 파일은 다시 보내지 않습니다.</div>`;
+          return;
+        }
+        log.innerHTML = msgs.map((m, i) => {
+          if (m.role === 'user') {
+            const dTag = m.deltaNote ? `<span class="ai-delta-tag">${Jarvis.ui.escapeHtml(m.deltaNote)}</span>` : '';
+            return `<div class="ai-msg user"><div class="ai-msg-meta"><span>YOU</span></div><div>${Jarvis.ui.escapeHtml(m.text).replace(/\n/g, '<br>')}</div>${dTag}</div>`;
+          }
+          if (m.error) return `<div class="ai-msg error"><div class="ai-msg-meta"><span>ERROR</span></div><div>${Jarvis.ui.escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
+          let actsHtml = '';
+          if (Array.isArray(m.actionResults) && m.actionResults.length) {
+            actsHtml = '<div class="ai-acts-box">' + m.actionResults.map((r) => {
+              const pBtn = r.htmlPath
+                ? `<button type="button" class="btn sm primary" data-preview-html="${Jarvis.ui.escapeHtml(r.htmlPath)}" data-preview-name="${Jarvis.ui.escapeHtml(r.htmlName || r.htmlPath)}">👁 미리보기</button>`
+                : '';
+              return `<div class="ai-act-item ${r.ok ? '' : 'fail'}"><span>${r.ok ? '✅' : '❌'} ${Jarvis.ui.escapeHtml(r.summary)}</span>${pBtn}</div>`;
+            }).join('') + '</div>';
+          }
+          return `<div class="ai-msg model"><div class="ai-msg-meta"><span>${modeLabel}</span><button type="button" class="btn sm icon" data-tts-idx="${i}" title="음성 듣기">🔊</button></div><div>${formatAiText(m.text)}</div>${actsHtml}</div>`;
+        }).join('') + (aiBusy ? `<div class="ai-msg model"><div class="ai-msg-meta"><span>${modeLabel}</span></div><div>처리 중...</div></div>` : '');
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function openAiChat(initialQuestion, autoSend, voiceModeOverride) {
+        syncAiUiState();
+        renderChannelBar();
+        renderAiChat();
+        updateChannelDeltaPreview();
+        $('gemini-modal').classList.add('open');
+        if (initialQuestion) {
+          $('ai-input').value = initialQuestion;
+          if (autoSend && getAiCfgLocal().key) { await sendAiMessage(initialQuestion, voiceModeOverride); return; }
+        }
+        $('ai-input').focus();
+      }
+
+      async function sendAiMessage(overrideText, voiceModeOverride) {
+        const cfg = getAiCfgLocal();
+        const text = String(overrideText != null ? overrideText : $('ai-input').value).trim();
+        if (!text || aiBusy) return;
+        if (!cfg.key) { $('ai-input').value = text; $('ai-nokey-bar').classList.add('show'); return Jarvis.ui.toast('먼저 Gemini API 키를 등록해 주세요.', 'warn', 3500); }
+        if (!navigator.onLine) return Jarvis.ui.toast('오프라인 상태에서는 AI 채팅을 사용할 수 없습니다.', 'error');
+
+        const targetCh = getActiveChannel();
+        $('ai-input').value = ''; aiBusy = true; $('ai-send').disabled = true;
+
+        const validBefore = targetCh.messages.filter((m) => !m.error);
+        const windowBefore = validBefore.slice(-(MAX_API_MSGS - 1));
+        const lastModel = validBefore.slice().reverse().find((m) => m.role === 'model');
+        const prevActionNote = (lastModel && Array.isArray(lastModel.actionResults) && lastModel.actionResults.length)
+          ? lastModel.actionResults.map((r) => `- ${r.ok ? '성공' : '실패'}: ${r.summary}`).join('\n')
+          : '';
+
+        let delta = { ctxBlock: '', sentMap: {}, deletedKeys: [], deltaNote: '' };
+        if ($('ai-inc-ctx').checked) {
+          try { delta = await buildDeltaContext(windowBefore, prevActionNote); $('ai-delta-info').textContent = delta.deltaNote; }
+          catch (_) { delta.deltaNote = '컨텍스트 오류'; }
+        } else if (prevActionNote) {
+          delta.ctxBlock = `[직전 턴 작업 실행 결과]\n${prevActionNote}`;
+        }
+
+        targetCh.messages.push({
+          id: 'm_' + Date.now(), role: 'user', text,
+          ctxBlock: delta.ctxBlock, sentMap: delta.sentMap,
+          deletedKeys: delta.deletedKeys, deltaNote: delta.deltaNote, ts: Date.now()
+        });
+        targetCh.updatedAt = Date.now();
+        renderChannelBar(); renderAiChat();
+
+        try {
+          const isFri = (voiceModeOverride || Jarvis.settings.get().theme) === 'friday';
+          const windowNow = targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
+          const model = (cfg.model || 'gemini-2.5-flash').trim().replace(/^models\//, '');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
+          const res = await fetch(url, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name) }] }, contents: buildGeminiContents(windowNow) })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok) {
+            const detail = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+            const hint = res.status === 404 ? '\n→ [⚙ 설정 → ↻ 모델 불러오기]로 다시 선택하세요.' :
+              (res.status === 400 || res.status === 403) ? '\n→ API 키를 확인해 주세요.' :
+              res.status === 429 ? '\n→ 잠시 후 다시 시도해 주세요.' : '';
+            throw new Error(detail + hint);
+          }
+          const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+          const rawReply = Array.isArray(parts) ? parts.map((p) => p.text || '').join('\n').trim() : '';
+          if (!rawReply) throw new Error('응답이 비어 있습니다.');
+
+          const actionResults = [];
+          let match; const re = new RegExp(ACTION_RE.source, 'gi');
+          while ((match = re.exec(rawReply)) !== null) {
+            try { actionResults.push(...await executeAiActions(JSON.parse(match[1].trim()))); }
+            catch (parseErr) { actionResults.push({ ok: false, summary: '작업 JSON 파싱 실패: ' + parseErr.message }); }
+          }
+          const cleanReply = rawReply.replace(new RegExp(ACTION_RE.source, 'gi'), '').trim() ||
+            (actionResults.length ? '요청하신 작업을 처리했습니다.' : rawReply);
+
+          targetCh.messages.push({ id: 'm_' + (Date.now() + 1), role: 'model', text: cleanReply, actionResults, ts: Date.now() });
+          targetCh.updatedAt = Date.now();
+          await persistAiChat();
+
+          if ($('ai-auto-tts').checked || voiceModeOverride) Jarvis.tts.speak(cleanForTts(cleanReply), voiceModeOverride);
+        } catch (err) {
+          Jarvis.sfx.error();
+          targetCh.messages.push({ id: 'm_err_' + Date.now(), role: 'model', error: true, text: err.message || String(err), ts: Date.now() });
+        } finally {
+          aiBusy = false; $('ai-send').disabled = false;
+          renderChannelBar(); renderAiChat();
+        }
+      }
+
+      /* ================= 로그인 & 부트 ================= */
       function setLoginMsg(msg, isInfo) {
-        const el = $('login-error');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.className = isInfo ? 'info' : '';
+        const el = $('login-error'); if (!el) return;
+        el.textContent = msg || ''; el.className = isInfo ? 'info' : '';
       }
 
       function startLoader() {
@@ -695,265 +1685,167 @@
         $('input-token').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
         $('btn-guest').addEventListener('click', () => {
           if (typeof window.Jarvis === 'undefined') return setLoginMsg('common.js 로드 오류', false);
-          Jarvis.auth.setGuest(true);
-          Jarvis.ui.toast('비로그인 모드로 접속했습니다. (이 기기 전용)', 'warn', 3500);
-          enterApp();
+          Jarvis.auth.setGuest(true); Jarvis.ui.toast('비로그인 모드로 접속했습니다. (이 기기 전용)', 'warn', 3500); enterApp();
         });
-
         const s = document.createElement('script');
         s.src = './common.js?t=' + Date.now();
         s.onload = () => setTimeout(initBoot, 0);
-        s.onerror = () => {
-          $('boot-badge').textContent = 'common.js 로드 실패';
-          $('boot-badge').className = 'ver-pill err';
-          setLoginMsg((window.__jarvisBootErrors || []).join('\n'), false);
-        };
+        s.onerror = () => { $('boot-badge').textContent = 'common.js 로드 실패'; $('boot-badge').className = 'ver-pill err'; setLoginMsg((window.__jarvisBootErrors || []).join('\n'), false); };
         document.head.appendChild(s);
       }
 
       function initBoot() {
         if (typeof window.Jarvis === 'undefined') {
-          $('boot-badge').textContent = 'common.js 문법 오류';
-          $('boot-badge').className = 'ver-pill err';
-          setLoginMsg((window.__jarvisBootErrors || []).join('\n'), false);
-          return;
+          $('boot-badge').textContent = 'common.js 문법 오류'; $('boot-badge').className = 'ver-pill err';
+          setLoginMsg((window.__jarvisBootErrors || []).join('\n'), false); return;
         }
         $('boot-badge').textContent = Jarvis.version + ' · READY';
         ddayHistory = Jarvis.createHistory(40);
         Jarvis.guard.bind(() => ddayDirty, saveDdays);
-        bindAppEvents();
-        buildDayRuler();
-        startClock();
-        initTimer();
-        initRoulette();
-        initAscii();
-        applyUiSettings();
+        bindAppEvents(); buildDayRuler(); startClock(); initTimer(); initRoulette(); initAscii();
+        applyUiSettings(); syncAiUiState();
+        aiChatStore = readLocalChat();
+        renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
 
         if (Jarvis.auth.get()) enterApp();
         else { $('login-view').style.display = 'flex'; $('app-view').style.display = 'none'; }
       }
 
       function enterApp() {
-        $('login-view').style.display = 'none';
-        $('app-view').style.display = 'block';
-        const isGuest = Jarvis.auth.isGuest();
-        $('row-upgrade-guest').style.display = isGuest ? 'flex' : 'none';
-        updateStatusChips();
-        renderCustomWidgets();
-        syncAll();
+        $('login-view').style.display = 'none'; $('app-view').style.display = 'block';
+        $('row-upgrade-guest').style.display = Jarvis.auth.isGuest() ? 'flex' : 'none';
+        updateStatusChips(); renderCustomWidgets(); syncAll();
       }
 
       function updateStatusChips() {
         const chip = $('mode-chip');
-        if (Jarvis.auth.isGuest()) {
-          chip.style.display = 'inline-block';
-          chip.className = 'status-chip guest';
-          chip.textContent = '비로그인(로컬)';
-        } else if (Jarvis.gh.isOffline()) {
-          chip.style.display = 'inline-block';
-          chip.className = 'status-chip offline';
-          chip.textContent = '오프라인 캐시';
-        } else {
-          chip.style.display = 'none';
-        }
-        const creds = Jarvis.auth.get();
-        const last = Jarvis.gh.getLastCacheTime();
-        $('set-sync-info').textContent = (creds ? creds.repo : '-') +
-          (last ? ' · 캐시 ' + Jarvis.ui.formatDate(last).slice(5) : '');
+        if (Jarvis.auth.isGuest()) { chip.style.display = 'inline-block'; chip.className = 'status-chip guest'; chip.textContent = '비로그인(로컬)'; }
+        else if (Jarvis.gh.isOffline()) { chip.style.display = 'inline-block'; chip.className = 'status-chip offline'; chip.textContent = '오프라인 캐시'; }
+        else chip.style.display = 'none';
+        const creds = Jarvis.auth.get(), last = Jarvis.gh.getLastCacheTime();
+        $('set-sync-info').textContent = (creds ? creds.repo : '-') + (last ? ' · 캐시 ' + Jarvis.ui.formatDate(last).slice(5) : '');
       }
 
       async function handleLogin() {
         if (typeof window.Jarvis === 'undefined') return;
-        const repo = $('input-repo').value.trim();
-        const token = $('input-token').value.trim();
-        const btn = $('btn-login');
-        btn.disabled = true; btn.textContent = '확인 중...';
-        setLoginMsg('GitHub 연결 확인 중...', true);
+        const repo = $('input-repo').value.trim(), token = $('input-token').value.trim(), btn = $('btn-login');
+        btn.disabled = true; btn.textContent = '확인 중...'; setLoginMsg('GitHub 연결 확인 중...', true);
         try {
           const res = await Jarvis.auth.verify(token, repo);
           if (!res.ok) { setLoginMsg(res.error, false); return; }
           Jarvis.auth.set(token, res.cleanRepo || repo);
-          Jarvis.ui.toast('정규 시스템 연결 완료', 'success');
-          enterApp();
-        } catch (err) {
-          setLoginMsg('오류: ' + err.message, false);
-        } finally {
-          btn.disabled = false; btn.textContent = '정규 시스템 접속';
-        }
+          Jarvis.ui.toast('정규 시스템 연결 완료', 'success'); enterApp();
+        } catch (err) { setLoginMsg('오류: ' + err.message, false); }
+        finally { btn.disabled = false; btn.textContent = '정규 시스템 접속'; }
       }
 
-      /* ================= 동기화 & 인덱싱 ================= */
       async function syncAll() {
         try {
           const [dd, tr, td, notes, wl, sb, vaultFile] = await Promise.all([
             Jarvis.gh.getJson('dday.json', []),
             Jarvis.trash.load('trash.json'),
-            Jarvis.gh.getJson('todos.json', { items: [], routines: {} }),
+            Jarvis.gh.getJson('todos.json', { items: [], routines: { daily: '', weekly: '', monthly: '' } }),
             Jarvis.gh.listDir('notes'),
             Jarvis.gh.getJson('notes/watchlist.json', []),
             Jarvis.gh.listDir('sandboxes'),
             Jarvis.gh.getFile('secret/vault.enc')
           ]);
-          ddayData = Array.isArray(dd.data) ? dd.data : [];
+          ddayData = Array.isArray(dd.data) ? dd.data : []; ddaySha = dd.sha || null;
           trashData = Array.isArray(tr) ? tr : [];
-          todosCache = (td.data && typeof td.data === 'object') ? td.data : { items: [], routines: {} };
+          todosCache = (td.data && typeof td.data === 'object') ? td.data : { items: [], routines: { daily: '', weekly: '', monthly: '' } };
+          todosSha = td.sha || null;
           if (!Array.isArray(todosCache.items)) todosCache.items = [];
-          notesIndex = notes.filter((f) => f.type === 'file' && f.name.endsWith('.txt'));
-          watchlistCache = Array.isArray(wl.data) ? wl.data : [];
-          sandboxIndex = sb.filter((f) => f.type === 'file' && /\.html?$/i.test(f.name));
+          notesIndex = notes.filter((f) => f.type === 'file' && /\.txt$/i.test(f.name) && !isSecretPath(f.path));
+          watchlistCache = Array.isArray(wl.data) ? wl.data : []; wlSha = wl.sha || null;
+          sandboxIndex = sb.filter((f) => f.type === 'file' && /\.html?$/i.test(f.name) && !isSecretPath(f.path));
           vaultEncCache = vaultFile ? vaultFile.content : null;
 
           ddayHistory.reset(JSON.stringify(ddayData));
-          setDdayDirty(false);
-          renderDdays();
-          renderStats();
+          setDdayDirty(false); renderDdays(); renderStats();
           $('trash-cnt').textContent = String(trashData.length);
           updateStatusChips();
+          await Promise.all([loadAiCfgFromRepo(), loadAiChatFromRepo()]);
         } catch (err) {
           Jarvis.ui.toast('동기화 오류: ' + err.message, 'error');
         }
       }
 
-      /* ================= 설정 & J.A.R.V.I.S. / F.R.I.D.A.Y. ================= */
+      /* ================= 테마 / 위젯 편집 / 도구 서랍 ================= */
       function applyUiSettings() {
-        const st = Jarvis.settings.get();
-        const isFri = st.theme === 'friday';
+        const st = Jarvis.settings.get(), isFri = st.theme === 'friday';
         document.documentElement.setAttribute('data-theme', st.theme);
         $('brand-name').textContent = isFri ? 'F.R.I.D.A.Y.' : 'J.A.R.V.I.S.';
         $('cmd-prompt').textContent = isFri ? 'FRIDAY>' : 'JARVIS>';
         $('set-theme-jarvis').classList.toggle('primary', !isFri);
         $('set-theme-friday').classList.toggle('primary', isFri);
         $('set-voice-key').textContent = '현재: ' + st.voiceKey.toUpperCase() + ' (변경)';
-        $('set-sfx').checked = st.sfxEnabled;
-        $('set-tts').checked = st.ttsEnabled;
+        $('set-sfx').checked = st.sfxEnabled; $('set-tts').checked = st.ttsEnabled;
         if (isFri) document.body.classList.remove('editing-widgets');
         renderCustomWidgets();
       }
 
-      /* ================= 위젯 배치 & 하단 서랍 ================= */
       const WIDGET_NAMES = { dday: '📅 D-Day', wheel: '🎯 돌림판', stats: '📊 주간/월간 루틴 통계', ascii: '🖼 아스키 아트' };
-
       function renderCustomWidgets() {
-        const grid = $('custom-widgets');
-        const bank = $('widget-bank');
-        // 모달에 떠 있지 않은 위젯만 뱅크로 회수 후 재배치
+        const grid = $('custom-widgets'), bank = $('widget-bank');
         ['dday', 'wheel', 'stats', 'ascii'].forEach((id) => {
           const el = $('w-' + id);
-          if (el && el.parentElement !== $('tool-modal-slot')) {
-            el.classList.remove('w-sm', 'w-md', 'w-lg');
-            bank.appendChild(el);
-          }
+          if (el && el.parentElement !== $('tool-modal-slot')) { el.classList.remove('w-sm', 'w-md', 'w-lg'); bank.appendChild(el); }
         });
-
-        const st = Jarvis.settings.get();
-        const lay = Jarvis.layout.getJarvis();
-        document.querySelectorAll('[data-toggle-pin]').forEach((b) => {
-          const on = lay.widgets.some((w) => w.id === b.dataset.togglePin);
-          b.classList.toggle('primary', on);
-        });
-
-        if (st.theme === 'friday') return; // 프라이데이는 고정 배치 (자비스 배치는 보존)
-
+        const st = Jarvis.settings.get(), lay = Jarvis.layout.getJarvis();
+        document.querySelectorAll('[data-toggle-pin]').forEach((b) => b.classList.toggle('primary', lay.widgets.some((w) => w.id === b.dataset.togglePin)));
+        if (st.theme === 'friday') return;
         lay.widgets.forEach((w) => {
           const el = $('w-' + w.id);
           if (!el || el.parentElement === $('tool-modal-slot')) return;
-          el.classList.add('w-' + (w.size || 'md'));
-          grid.appendChild(el);
+          el.classList.add('w-' + (w.size || 'md')); grid.appendChild(el);
         });
       }
 
       function togglePinWidget(wid) {
-        const lay = Jarvis.layout.getJarvis();
-        const idx = lay.widgets.findIndex((w) => w.id === wid);
-        if (idx >= 0) lay.widgets.splice(idx, 1);
-        else lay.widgets.push({ id: wid, size: wid === 'ascii' ? 'lg' : 'md' });
-        Jarvis.layout.saveJarvis(lay);
-        renderCustomWidgets();
+        const lay = Jarvis.layout.getJarvis(), idx = lay.widgets.findIndex((w) => w.id === wid);
+        if (idx >= 0) lay.widgets.splice(idx, 1); else lay.widgets.push({ id: wid, size: wid === 'ascii' ? 'lg' : 'md' });
+        Jarvis.layout.saveJarvis(lay); renderCustomWidgets();
       }
 
       function openToolModal(wid) {
-        const el = $('w-' + wid);
-        if (!el) return;
-        const isPinned = Jarvis.settings.get().theme === 'jarvis' &&
-          Jarvis.layout.getJarvis().widgets.some((w) => w.id === wid);
-        if (isPinned) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
+        const el = $('w-' + wid); if (!el) return;
+        if (Jarvis.settings.get().theme === 'jarvis' && Jarvis.layout.getJarvis().widgets.some((w) => w.id === wid)) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
         }
-        activeModalTool = wid;
-        $('tool-modal-title').textContent = WIDGET_NAMES[wid] || wid;
-        $('tool-modal-slot').innerHTML = '';
-        $('tool-modal-slot').appendChild(el);
-        $('tool-modal').classList.add('open');
+        activeModalTool = wid; $('tool-modal-title').textContent = WIDGET_NAMES[wid] || wid;
+        $('tool-modal-slot').innerHTML = ''; $('tool-modal-slot').appendChild(el); $('tool-modal').classList.add('open');
       }
 
       function closeToolModal() {
-        if (activeModalTool) {
-          const el = $('w-' + activeModalTool);
-          if (el) $('widget-bank').appendChild(el);
-          activeModalTool = null;
-        }
-        $('tool-modal').classList.remove('open');
-        renderCustomWidgets();
+        if (activeModalTool) { const el = $('w-' + activeModalTool); if (el) $('widget-bank').appendChild(el); activeModalTool = null; }
+        $('tool-modal').classList.remove('open'); renderCustomWidgets();
       }
 
       /* ================= CMD 통합 검색 + 명령 + 2차 암호 직행 ================= */
       function buildSearchList(q) {
-        const lower = q.toLowerCase();
-        const hits = [];
+        const lower = q.toLowerCase(), hits = [];
         const addHit = (tag, title, action) => hits.push({ tag, title, action });
-
         if (!lower) return hits;
-        todosCache.items.forEach((t) => {
-          if ((t.text || '').toLowerCase().includes(lower)) {
-            addHit('할일', `${t.done ? '✓ ' : ''}${t.text} (${t.date || ''})`, () => { location.href = './todo/'; });
-          }
-        });
-        notesIndex.forEach((n) => {
-          if (n.name.toLowerCase().includes(lower)) {
-            addHit('메모', n.name, () => { location.href = './memo/'; });
-          }
-        });
-        watchlistCache.forEach((w) => {
-          if ((w.title || '').toLowerCase().includes(lower)) {
-            addHit('시청', `${w.title} (${w.ep}화 · ${w.time || '-'})`, () => { location.href = './memo/'; });
-          }
-        });
-        sandboxIndex.forEach((s) => {
-          if (s.name.toLowerCase().includes(lower)) {
-            addHit('HTML', s.name, () => { location.href = './sandbox/'; });
-          }
-        });
-        ddayData.forEach((d) => {
-          if ((d.title || '').toLowerCase().includes(lower)) {
-            addHit('D-Day', `${d.title} (${d.date})`, () => openToolModal('dday'));
-          }
-        });
+        todosCache.items.forEach((t) => { if ((t.text || '').toLowerCase().includes(lower)) addHit('할일', `${t.done ? '✓ ' : ''}${t.text} (${t.date || ''})`, () => { location.href = './todo/'; }); });
+        notesIndex.forEach((n) => { if (n.name.toLowerCase().includes(lower)) addHit('메모', n.name, () => { location.href = './memo/'; }); });
+        watchlistCache.forEach((w) => { if ((w.title || '').toLowerCase().includes(lower)) addHit('시청', `${w.title} (${w.ep}화 · ${w.time || '-'})`, () => { location.href = './memo/'; }); });
+        sandboxIndex.forEach((s) => { if (s.name.toLowerCase().includes(lower)) addHit('HTML', s.name, () => { location.href = './sandbox/'; }); });
+        ddayData.forEach((d) => { if ((d.title || '').toLowerCase().includes(lower)) addHit('D-Day', `${d.title} (${d.date})`, () => openToolModal('dday')); });
         return hits.slice(0, 10);
       }
 
       function renderCmdDropdown() {
-        const q = $('cmd-input').value.trim();
-        const box = $('cmd-results');
+        const q = $('cmd-input').value.trim(), box = $('cmd-results');
         if (!q || q.startsWith('>')) { box.classList.remove('open'); return; }
-        const list = buildSearchList(q);
-        if (!list.length) { box.classList.remove('open'); return; }
-        box.innerHTML = list.map((h, i) =>
-          `<div class="cmd-item" data-cidx="${i}"><span>${Jarvis.ui.escapeHtml(h.title)}</span><span class="cmd-tag">${h.tag}</span></div>`
-        ).join('');
-        box._hits = list;
-        box.classList.add('open');
+        const list = buildSearchList(q); if (!list.length) { box.classList.remove('open'); return; }
+        box.innerHTML = list.map((h, i) => `<div class="cmd-item" data-cidx="${i}"><span>${Jarvis.ui.escapeHtml(h.title)}</span><span class="cmd-tag">${h.tag}</span></div>`).join('');
+        box._hits = list; box.classList.add('open');
       }
 
       async function runCmd(rawInput) {
         const raw = String(rawInput != null ? rawInput : $('cmd-input').value).trim();
-        $('cmd-results').classList.remove('open');
-        if (!raw) return;
-
-        const clean = raw.replace(/^>\s*/, '');
-        const lower = clean.toLowerCase();
-
-        // 1) 내장 명령어
+        $('cmd-results').classList.remove('open'); if (!raw) return;
+        const clean = raw.replace(/^>\s*/, ''), lower = clean.toLowerCase();
         if (lower === 'todo' || lower === '할일' || lower === '달력') { location.href = './todo/'; return; }
         if (lower === 'memo' || lower === '메모' || lower === '메모장') { location.href = './memo/'; return; }
         if (lower === 'sandbox' || lower === 'html') { location.href = './sandbox/'; return; }
@@ -963,165 +1855,60 @@
         if (lower === 'ascii' || lower === '아스키') { openToolModal('ascii'); $('cmd-input').value = ''; return; }
         if (lower === 'stats' || lower === '통계') { openToolModal('stats'); $('cmd-input').value = ''; return; }
         if (lower === 'sync' || lower === '동기화') { syncAll(); $('cmd-input').value = ''; return; }
+        if (lower === 'api' || lower === 'api설명서' || lower === 'api가이드') { $('api-guide-modal').classList.add('open'); $('cmd-input').value = ''; return; }
         if (lower === 'friday' || lower === '프라이데이') { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); $('cmd-input').value = ''; return; }
         if (lower === 'jarvis' || lower === '자비스') { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); $('cmd-input').value = ''; return; }
 
-        // 타이머 명령: timer 25m / t 10
         const tm = lower.match(/^(?:timer|t|타이머)\s+(\d+)\s*(s|초|m|분|h|시)?$/);
         if (tm) {
-          const val = Number(tm[1]);
-          const unit = tm[2] || 'm';
-          const sec = (unit === 's' || unit === '초') ? val : (unit === 'h' || unit === '시') ? val * 3600 : val * 60;
-          startTimerSeconds(sec);
-          Jarvis.ui.toast(`⏱ ${val}${unit} 타이머 시작`, 'success');
-          $('cmd-input').value = '';
-          return;
+          const val = Number(tm[1]), unit = tm[2] || 'm';
+          startTimerSeconds((unit === 's' || unit === '초') ? val : (unit === 'h' || unit === '시') ? val * 3600 : val * 60);
+          Jarvis.ui.toast(`⏱ ${val}${unit} 타이머 시작`, 'success'); $('cmd-input').value = ''; return;
         }
-
-        // 할 일 빠른 추가: add 제목
         const am = clean.match(/^(?:add|할일추가)\s+(.+)$/i);
         if (am) {
-          const today = new Date().toISOString().slice(0, 10);
-          todosCache.items.unshift({ id: 'td_' + Date.now(), text: am[1].trim(), date: today, type: 'once', done: false });
-          await Jarvis.gh.putJson('todos.json', todosCache, 'Jarvis CMD: 할 일 추가');
-          renderStats();
-          Jarvis.ui.toast(`할 일 추가됨: ${am[1].trim()}`, 'success');
-          $('cmd-input').value = '';
-          return;
+          todosCache.items.unshift({ id: 'td_' + Date.now(), text: am[1].trim(), date: todayStr(), type: 'once', done: false });
+          const s = await Jarvis.gh.putJson('todos.json', todosCache, 'Jarvis CMD: 할 일 추가', todosSha);
+          todosSha = s.sha; renderStats(); Jarvis.ui.toast(`할 일 추가됨: ${am[1].trim()}`, 'success'); $('cmd-input').value = ''; return;
         }
-
-        // Gemini 질문: gemini 질문
         const gm = clean.match(/^(?:gemini|ai|질문)\s*(.*)$/i);
-        if (gm) {
-          openGeminiPopup(gm[1].trim());
-          $('cmd-input').value = '';
-          return;
-        }
+        if (gm) { $('cmd-input').value = ''; openAiChat(gm[1].trim(), Boolean(gm[1].trim())); return; }
 
-        // 2) 시크릿 2차 암호 무음 확인 -> 일치 시 바로 /secret/ 직행
         if (vaultEncCache) {
           const dec = await Jarvis.crypto.decrypt(vaultEncCache, raw);
-          if (dec !== null) {
-            $('cmd-input').value = '';
-            Jarvis.secretBridge.setHandoff(raw);
-            location.href = './secret/';
-            return;
-          }
+          if (dec !== null) { $('cmd-input').value = ''; Jarvis.secretBridge.setHandoff(raw); location.href = './secret/'; return; }
         }
-
-        // 3) 검색 결과가 있으면 첫 항목 실행, 없으면 Gemini 팝업 제안
         const hits = buildSearchList(clean);
         if (hits.length) { hits[0].action(); return; }
-        openGeminiPopup(clean);
+        $('cmd-input').value = ''; openAiChat(clean, true);
       }
 
-      /* ================= Gemini AI 팝업 (일반 메모·일정 자동 컨텍스트) ================= */
-      async function buildNonSecretContext() {
-        const today = new Date().toISOString().slice(0, 10);
-        const undone = todosCache.items.filter((t) => !t.done).slice(0, 12);
-        const todoLines = undone.length
-          ? undone.map((t) => `- [${t.date || today}] ${t.text}`).join('\n')
-          : '- 미완료 할 일 없음';
-
-        let memoSnippets = [];
-        for (const n of notesIndex.slice(0, 5)) {
-          const f = await Jarvis.gh.getFile(n.path);
-          if (f) memoSnippets.push(`[${n.name}] ${(f.content || '').slice(0, 220).replace(/\s+/g, ' ')}`);
-        }
-        const memoLines = memoSnippets.length ? memoSnippets.join('\n') : '- 일반 메모 없음';
-        return `[내 일정/미완료 할 일]\n${todoLines}\n\n[내 일반 메모 요약]\n${memoLines}`;
-      }
-
-      async function refreshGeminiPrompt() {
-        const q = $('g-question').value.trim();
-        const inc = $('g-include-ctx').checked;
-        let out = q || '오늘 일정과 메모를 바탕으로 핵심만 정리해줘.';
-        if (inc) {
-          const ctx = await buildNonSecretContext();
-          out = `${ctx}\n\n[질문]\n${out}`;
-        }
-        $('g-prompt-preview').value = out;
-      }
-
-      async function openGeminiPopup(initialQuestion) {
-        $('g-question').value = initialQuestion || '';
-        $('gemini-modal').classList.add('open');
-        await refreshGeminiPrompt();
-        $('g-question').focus();
-      }
-
-      /* ================= 음성 인식 (모바일 우측상단 / PC 단축키) ================= */
+      /* ================= 음성 인식 ================= */
       function toggleVoice() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) return Jarvis.ui.toast('이 브라우저는 음성 인식을 지원하지 않습니다.', 'warn');
         if (isListening && recognition) { recognition.stop(); return; }
-
-        recognition = new SR();
-        recognition.lang = 'ko-KR';
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          isListening = true;
-          Jarvis.sfx.mic();
-          $('btn-voice').classList.add('listening');
-          $('voice-banner').classList.add('show');
-        };
-        recognition.onend = () => {
-          isListening = false;
-          $('btn-voice').classList.remove('listening');
-          $('voice-banner').classList.remove('show');
-        };
-        recognition.onerror = (e) => {
-          Jarvis.ui.toast('음성 인식 오류: ' + (e.error || '확인 필요'), 'error');
-        };
-        recognition.onresult = (e) => {
-          const spoken = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-          handleVoiceCommand(spoken.trim());
-        };
+        recognition = new SR(); recognition.lang = 'ko-KR'; recognition.interimResults = false; recognition.maxAlternatives = 1;
+        recognition.onstart = () => { isListening = true; Jarvis.sfx.mic(); $('btn-voice').classList.add('listening'); $('voice-banner').classList.add('show'); };
+        recognition.onend = () => { isListening = false; $('btn-voice').classList.remove('listening'); $('voice-banner').classList.remove('show'); };
+        recognition.onerror = (e) => Jarvis.ui.toast('음성 인식 오류: ' + (e.error || '확인 필요'), 'error');
+        recognition.onresult = (e) => handleVoiceCommand(((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim());
         recognition.start();
       }
 
       async function handleVoiceCommand(spoken) {
         if (!spoken) return;
-        Jarvis.ui.toast(`🎙 "${spoken}"`, 'info', 3000);
-
-        let voiceMode = Jarvis.settings.get().theme;
-        let body = spoken;
-        if (/^(자비스|jarvis)/i.test(spoken)) {
-          voiceMode = 'jarvis';
-          body = spoken.replace(/^(자비스|jarvis)[,\s]*/i, '').trim();
-        } else if (/^(프라이데이|friday)/i.test(spoken)) {
-          voiceMode = 'friday';
-          body = spoken.replace(/^(프라이데이|friday)[,\s]*/i, '').trim();
-        }
-
-        if (!body) {
-          Jarvis.tts.speak(voiceMode === 'friday' ? '네, 프라이데이입니다. 말씀하세요.' : '네, 자비스입니다. 무엇을 도와드릴까요?', voiceMode);
-          return;
-        }
-        if (/프라이데이\s*모드|프라이데이로/.test(body)) {
-          Jarvis.settings.set({ theme: 'friday' }); applyUiSettings();
-          Jarvis.tts.speak('프라이데이 인터페이스로 전환했습니다.', 'friday');
-          return;
-        }
-        if (/자비스\s*모드|자비스로/.test(body)) {
-          Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings();
-          Jarvis.tts.speak('자비스 인터페이스로 복귀했습니다.', 'jarvis');
-          return;
-        }
-        if (/(할\s*일|투두|달력).*(열어|보여)/.test(body)) {
-          Jarvis.tts.speak('할 일과 달력을 엽니다.', voiceMode); location.href = './todo/'; return;
-        }
-        if (/(메모장\s*2|시크릿).*(열어|보여)/.test(body)) {
-          Jarvis.tts.speak('메모장2를 엽니다.', voiceMode); location.href = './secret/'; return;
-        }
-        if (/(메모|시청\s*기록).*(열어|보여)/.test(body)) {
-          Jarvis.tts.speak('메모장을 엽니다.', voiceMode); location.href = './memo/'; return;
-        }
-        if (/(html|실행기|샌드박스).*(열어|보여)/i.test(body)) {
-          Jarvis.tts.speak('HTML 실행기를 엽니다.', voiceMode); location.href = './sandbox/'; return;
-        }
+        Jarvis.ui.toast(`🎙 "${spoken}"`, 'info', 2800);
+        let voiceMode = Jarvis.settings.get().theme, body = spoken;
+        if (/^(자비스|jarvis)/i.test(spoken)) { voiceMode = 'jarvis'; body = spoken.replace(/^(자비스|jarvis)[,\s]*/i, '').trim(); }
+        else if (/^(프라이데이|friday)/i.test(spoken)) { voiceMode = 'friday'; body = spoken.replace(/^(프라이데이|friday)[,\s]*/i, '').trim(); }
+        if (!body) { Jarvis.tts.speak(voiceMode === 'friday' ? '네, 프라이데이입니다.' : '네, 자비스입니다.', voiceMode); return; }
+        if (/프라이데이\s*모드|프라이데이로/.test(body)) { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); Jarvis.tts.speak('프라이데이 모드로 전환했습니다.', 'friday'); return; }
+        if (/자비스\s*모드|자비스로/.test(body)) { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); Jarvis.tts.speak('자비스 모드로 복귀했습니다.', 'jarvis'); return; }
+        if (/(할\s*일|투두|달력).*(열어|보여)/.test(body)) { Jarvis.tts.speak('할 일과 달력을 엽니다.', voiceMode); location.href = './todo/'; return; }
+        if (/(메모장\s*2|시크릿).*(열어|보여)/.test(body)) { Jarvis.tts.speak('메모장2를 엽니다.', voiceMode); location.href = './secret/'; return; }
+        if (/(메모|시청\s*기록).*(열어|보여)/.test(body)) { Jarvis.tts.speak('메모장을 엽니다.', voiceMode); location.href = './memo/'; return; }
+        if (/(html|실행기|샌드박스).*(열어|보여)/i.test(body)) { Jarvis.tts.speak('HTML 실행기를 엽니다.', voiceMode); location.href = './sandbox/'; return; }
         if (/(디데이|돌림판|아스키|통계).*(열어|보여)/.test(body)) {
           const map = { '디데이': 'dday', '돌림판': 'wheel', '아스키': 'ascii', '통계': 'stats' };
           const key = Object.keys(map).find((k) => body.includes(k));
@@ -1130,84 +1917,44 @@
         const tMatch = body.match(/(\d+)\s*(분|초|시간)\s*타이머/);
         if (tMatch) {
           const n = Number(tMatch[1]);
-          const sec = tMatch[2] === '초' ? n : tMatch[2] === '시간' ? n * 3600 : n * 60;
-          startTimerSeconds(sec);
-          Jarvis.tts.speak(`${n}${tMatch[2]} 타이머를 시작합니다.`, voiceMode);
-          return;
+          startTimerSeconds(tMatch[2] === '초' ? n : tMatch[2] === '시간' ? n * 3600 : n * 60);
+          Jarvis.tts.speak(`${n}${tMatch[2]} 타이머를 시작합니다.`, voiceMode); return;
         }
-        if (/(일정|할\s*일).*(알려|읽어|뭐야|몇\s*개)/.test(body)) {
-          const undone = todosCache.items.filter((t) => !t.done);
-          const msg = undone.length
-            ? `남은 할 일은 총 ${undone.length}개입니다. 가장 급한 일정은 ${undone[0].text}입니다.`
-            : '현재 미완료된 할 일이 없습니다.';
-          Jarvis.tts.speak(msg, voiceMode);
-          Jarvis.ui.toast(msg, 'success', 4000);
-          return;
-        }
-        // 일반 질문 -> 비암호화 메모·일정 컨텍스트와 함께 Gemini 팝업 연결
-        Jarvis.tts.speak('메모와 일정을 정리해 제미나이 팝업을 열었습니다.', voiceMode);
-        openGeminiPopup(body);
+        openAiChat(body, true, voiceMode);
       }
 
-      /* ================= 주간 / 월간 루틴 달성률 통계 바 ================= */
+      /* ================= 통계 / 눈금 / 시계 / 타이머 ================= */
       function renderStats() {
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
+        const now = new Date(), pad = (n) => String(n).padStart(2, '0');
         const toStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         const monthPrefix = toStr(now).slice(0, 7);
-
-        // 이번 주 월~일
         const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-        const weekDates = [];
-        const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
-          weekDates.push(toStr(d));
-        }
-
-        const weekItems = todosCache.items.filter((it) => weekDates.includes(it.date));
-        const weekDone = weekItems.filter((it) => it.done).length;
-        const weekPct = weekItems.length ? Math.round((weekDone / weekItems.length) * 100) : 0;
-
-        const monthItems = todosCache.items.filter((it) => String(it.date || '').startsWith(monthPrefix));
-        const monthDone = monthItems.filter((it) => it.done).length;
-        const monthPct = monthItems.length ? Math.round((monthDone / monthItems.length) * 100) : 0;
-
-        const dotsHtml = weekDates.map((dStr, idx) => {
-          const dayList = todosCache.items.filter((it) => it.date === dStr);
-          const allHit = dayList.length > 0 && dayList.every((it) => it.done);
-          return `<div class="w-day ${allHit ? 'hit' : ''}">${dayNames[idx]}<br>${dayList.filter((x) => x.done).length}/${dayList.length}</div>`;
+        const weekDates = [], dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+        for (let i = 0; i < 7; i++) weekDates.push(toStr(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+        const wItems = todosCache.items.filter((it) => weekDates.includes(it.date));
+        const wDone = wItems.filter((it) => it.done).length, wPct = wItems.length ? Math.round((wDone / wItems.length) * 100) : 0;
+        const mItems = todosCache.items.filter((it) => String(it.date || '').startsWith(monthPrefix));
+        const mDone = mItems.filter((it) => it.done).length, mPct = mItems.length ? Math.round((mDone / mItems.length) * 100) : 0;
+        const dots = weekDates.map((dStr, idx) => {
+          const dl = todosCache.items.filter((it) => it.date === dStr);
+          return `<div class="w-day ${dl.length && dl.every((x) => x.done) ? 'hit' : ''}">${dayNames[idx]}<br>${dl.filter((x) => x.done).length}/${dl.length}</div>`;
         }).join('');
-
         $('stats-content').innerHTML = `
-          <div class="stat-row">
-            <div class="stat-lbl"><span>이번 주 달성률</span><strong>${weekDone}/${weekItems.length} (${weekPct}%)</strong></div>
-            <div class="stat-bar"><div class="stat-fill" style="width:${weekPct}%"></div></div>
-          </div>
-          <div class="stat-row">
-            <div class="stat-lbl"><span>이번 달 달성률 (${monthPrefix})</span><strong>${monthDone}/${monthItems.length} (${monthPct}%)</strong></div>
-            <div class="stat-bar"><div class="stat-fill" style="width:${monthPct}%"></div></div>
-          </div>
-          <div class="week-dots">${dotsHtml}</div>
-        `;
+          <div class="stat-row"><div class="stat-lbl"><span>이번 주 달성률</span><strong>${wDone}/${wItems.length} (${wPct}%)</strong></div><div class="stat-bar"><div class="stat-fill" style="width:${wPct}%"></div></div></div>
+          <div class="stat-row"><div class="stat-lbl"><span>이번 달 달성률 (${monthPrefix})</span><strong>${mDone}/${mItems.length} (${mPct}%)</strong></div><div class="stat-bar"><div class="stat-fill" style="width:${mPct}%"></div></div></div>
+          <div class="week-dots">${dots}</div>`;
       }
 
-      /* ================= 날짜 눈금 & 시계 & 타이머 ================= */
       function buildDayRuler() {
-        const now = new Date(), today = now.getDate();
-        const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const now = new Date(), today = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         let html = '';
-        for (let i = 1; i <= dim; i++) {
-          const cls = (i === today ? 'today ' : '') + (Math.abs(i - today) <= 4 ? 'near' : '');
-          html += `<span class="${cls}">${String(i).padStart(2, '0')}</span>`;
-        }
+        for (let i = 1; i <= dim; i++) html += `<span class="${i === today ? 'today ' : ''}${Math.abs(i - today) <= 4 ? 'near' : ''}">${String(i).padStart(2, '0')}</span>`;
         $('day-ruler').innerHTML = html;
       }
 
       function startClock() {
-        const pad = (n) => String(n).padStart(2, '0');
-        const wk = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const pad = (n) => String(n).padStart(2, '0'), wk = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
         const tick = () => {
           const d = new Date();
           $('core-time').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -1220,59 +1967,40 @@
       function initTimer() {
         const CIRC = 452, ring = $('timer-ring'), disp = $('timer-disp');
         let totalMs = Jarvis.timer.getState().totalMs || 1500000;
-
-        function upd() {
-          const st = Jarvis.timer.getState(), rem = Jarvis.timer.getRemainingMs();
-          const tot = st.totalMs || totalMs || 1;
+        const upd = () => {
+          const st = Jarvis.timer.getState(), rem = Jarvis.timer.getRemainingMs(), tot = st.totalMs || totalMs || 1;
           if (st.running && rem <= 0) {
             Jarvis.timer.setState({ running: false, endTime: 0, remainingMs: 0, totalMs: tot });
-            Jarvis.timer.beep();
-            Jarvis.ui.toast('⏱ 타이머 완료!', 'success', 4000);
+            Jarvis.timer.beep(); Jarvis.ui.toast('⏱ 타이머 완료!', 'success', 4000);
           }
           const cur = Jarvis.timer.getRemainingMs(), fmt = Jarvis.timer.formatMs(cur);
-          disp.textContent = fmt;
-          ring.style.strokeDashoffset = String(CIRC * (1 - Math.min(1, Math.max(0, cur / tot))));
-          const on = st.running && cur > 0;
-          $('mini-pill').classList.toggle('active', on);
-          if (on) $('mini-txt').textContent = fmt;
-        }
-        function setSec(sec, autoStart) {
+          disp.textContent = fmt; ring.style.strokeDashoffset = String(CIRC * (1 - Math.min(1, Math.max(0, cur / tot))));
+          const on = st.running && cur > 0; $('mini-pill').classList.toggle('active', on); if (on) $('mini-txt').textContent = fmt;
+        };
+        const setSec = (sec, autoStart) => {
           totalMs = Math.max(1, sec) * 1000;
-          Jarvis.timer.setState({
-            running: Boolean(autoStart),
-            endTime: autoStart ? Date.now() + totalMs : 0,
-            remainingMs: totalMs, totalMs
-          });
-          upd();
-        }
+          Jarvis.timer.setState({ running: Boolean(autoStart), endTime: autoStart ? Date.now() + totalMs : 0, remainingMs: totalMs, totalMs }); upd();
+        };
         startTimerSeconds = (sec) => setSec(sec, true);
-
         document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => setSec(Number(b.dataset.preset), false)));
         $('t-apply').addEventListener('click', () => setSec((Number($('t-h').value) || 0) * 3600 + (Number($('t-m').value) || 0) * 60 + (Number($('t-s').value) || 0), false));
         $('t-start').addEventListener('click', () => {
-          const st = Jarvis.timer.getState(); let rem = Jarvis.timer.getRemainingMs();
-          if (rem <= 0) rem = totalMs;
-          Jarvis.timer.setState({ running: true, endTime: Date.now() + rem, remainingMs: rem, totalMs: st.totalMs || totalMs });
-          upd();
+          const st = Jarvis.timer.getState(); let rem = Jarvis.timer.getRemainingMs(); if (rem <= 0) rem = totalMs;
+          Jarvis.timer.setState({ running: true, endTime: Date.now() + rem, remainingMs: rem, totalMs: st.totalMs || totalMs }); upd();
         });
         $('t-pause').addEventListener('click', () => {
           const st = Jarvis.timer.getState(); if (!st.running) return;
-          Jarvis.timer.setState({ running: false, endTime: 0, remainingMs: Jarvis.timer.getRemainingMs(), totalMs: st.totalMs || totalMs });
-          upd();
+          Jarvis.timer.setState({ running: false, endTime: 0, remainingMs: Jarvis.timer.getRemainingMs(), totalMs: st.totalMs || totalMs }); upd();
         });
         $('t-reset').addEventListener('click', () => setSec(totalMs / 1000, false));
         if (!Jarvis.timer.getState().running && !Jarvis.timer.getState().remainingMs) setSec(1500, false); else upd();
         setInterval(upd, 250);
 
         let run = false, t0 = 0, elap = 0, laps = [];
-        const fmtSw = (ms) => {
-          const p = (n) => String(n).padStart(2, '0'), s = Math.floor(ms / 1000);
-          return `${p(Math.floor(s / 60))}:${p(s % 60)}.${p(Math.floor((ms % 1000) / 10))}`;
-        };
+        const fmtSw = (ms) => { const p = (n) => String(n).padStart(2, '0'), s = Math.floor(ms / 1000); return `${p(Math.floor(s / 60))}:${p(s % 60)}.${p(Math.floor((ms % 1000) / 10))}`; };
         const tickSw = () => {
           const cur = run ? elap + (Date.now() - t0) : elap;
-          $('sw-disp').textContent = fmtSw(cur);
-          $('sw-ring').style.strokeDashoffset = String(CIRC * (1 - (cur % 60000) / 60000));
+          $('sw-disp').textContent = fmtSw(cur); $('sw-ring').style.strokeDashoffset = String(CIRC * (1 - (cur % 60000) / 60000));
           if (run) requestAnimationFrame(tickSw);
         };
         $('sw-start').addEventListener('click', () => {
@@ -1281,8 +2009,7 @@
         });
         $('sw-lap').addEventListener('click', () => {
           const cur = run ? elap + (Date.now() - t0) : elap; if (cur <= 0) return;
-          laps.unshift(fmtSw(cur));
-          $('sw-laps').innerHTML = laps.map((t, i) => `<div class="lap-item"><span>LAP ${laps.length - i}</span><span>${t}</span></div>`).join('');
+          laps.unshift(fmtSw(cur)); $('sw-laps').innerHTML = laps.map((t, i) => `<div class="lap-item"><span>LAP ${laps.length - i}</span><span>${t}</span></div>`).join('');
         });
         $('sw-reset').addEventListener('click', () => {
           run = false; elap = 0; laps = []; $('sw-start').textContent = '시작';
@@ -1291,22 +2018,16 @@
       }
 
       /* ================= D-Day / 돌림판 / 아스키 ================= */
-      function setDdayDirty(v) {
-        ddayDirty = v;
-        $('dday-save').classList.toggle('unsaved', v);
-        $('dday-save').textContent = v ? '저장*' : '저장';
-      }
+      function setDdayDirty(v) { ddayDirty = v; $('dday-save').classList.toggle('unsaved', v); $('dday-save').textContent = v ? '저장*' : '저장'; }
       function calcDDay(str) {
-        const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-        const p = String(str || '').split('-').map(Number);
+        const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()), p = String(str || '').split('-').map(Number);
         if (p.length !== 3) return { diff: 0, text: 'D-?', isToday: false };
         const diff = Math.round((new Date(p[0], p[1] - 1, p[2]) - t) / 86400000);
         if (diff === 0) return { diff: 0, text: 'D-DAY', isToday: true };
         return diff > 0 ? { diff, text: 'D-' + diff, isToday: false } : { diff, text: 'D+' + Math.abs(diff), isToday: false };
       }
       function renderDdays() {
-        $('dday-undo').disabled = !ddayHistory.canUndo();
-        $('dday-redo').disabled = !ddayHistory.canRedo();
+        $('dday-undo').disabled = !ddayHistory.canUndo(); $('dday-redo').disabled = !ddayHistory.canRedo();
         if (!ddayData.length) { $('dday-list').innerHTML = '<div class="empty">등록된 D-Day가 없습니다.</div>'; return; }
         const sorted = ddayData.slice().sort((a, b) => (Boolean(b.pinned) - Boolean(a.pinned)) || (calcDDay(a.date).diff - calcDDay(b.date).diff));
         $('dday-list').innerHTML = sorted.map((it) => {
@@ -1319,16 +2040,13 @@
         }).join('');
       }
       async function saveDdays() {
-        await Jarvis.gh.putJson('dday.json', ddayData, 'Jarvis: D-Day 저장');
-        setDdayDirty(false);
-        Jarvis.ui.toast('D-Day 저장 완료', 'success');
+        const s = await Jarvis.gh.putJson('dday.json', ddayData, 'Jarvis: D-Day 저장', ddaySha);
+        ddaySha = s.sha; setDdayDirty(false); Jarvis.ui.toast('D-Day 저장 완료', 'success');
       }
 
       function initRoulette() {
-        const cv = $('wheel-canvas'), ctx = cv.getContext('2d');
-        const pal = ['#00b8cc', '#065a6e', '#008fa3', '#0a3d4d', '#00d9e8', '#097387'];
-        let slices = [{ name: '1', pct: 25 }, { name: '2', pct: 25 }, { name: '3', pct: 25 }, { name: '4', pct: 25 }];
-        let ang = 0, spinning = false;
+        const cv = $('wheel-canvas'), ctx = cv.getContext('2d'), pal = ['#00b8cc', '#065a6e', '#008fa3', '#0a3d4d', '#00d9e8', '#097387'];
+        let slices = [{ name: '1', pct: 25 }, { name: '2', pct: 25 }, { name: '3', pct: 25 }, { name: '4', pct: 25 }], ang = 0, spinning = false;
         const getSum = () => Math.round(slices.reduce((a, s) => a + (Number(s.pct) || 0), 0) * 100) / 100;
         const draw = () => {
           ctx.clearRect(0, 0, 200, 200);
@@ -1351,26 +2069,20 @@
             <input class="field" type="text" data-f="n" value="${Jarvis.ui.escapeHtml(s.name)}" />
             <input class="field" type="number" step="0.1" data-f="p" value="${s.pct}" style="text-align:right;" />
             <button type="button" class="btn sm danger icon" data-act="rm">✕</button></div>`).join('');
-          const sum = getSum(); $('w-sum').textContent = sum + '%'; $('w-sum').classList.toggle('invalid', Math.abs(sum - 100) > 0.05);
-          draw();
+          const sum = getSum(); $('w-sum').textContent = sum + '%'; $('w-sum').classList.toggle('invalid', Math.abs(sum - 100) > 0.05); draw();
         };
         const equal = () => {
-          const base = Math.floor((100 / slices.length) * 100) / 100;
-          const rem = Math.round((100 - base * slices.length) * 100) / 100;
-          slices.forEach((s, i) => { s.pct = Math.round((base + (i === 0 ? rem : 0)) * 100) / 100; });
-          render();
+          const base = Math.floor((100 / slices.length) * 100) / 100, rem = Math.round((100 - base * slices.length) * 100) / 100;
+          slices.forEach((s, i) => { s.pct = Math.round((base + (i === 0 ? rem : 0)) * 100) / 100; }); render();
         };
         $('w-items').addEventListener('input', (e) => {
           const row = e.target.closest('.wheel-row'); if (!row) return;
           const i = Number(row.dataset.i);
           if (e.target.dataset.f === 'n') slices[i].name = e.target.value;
           if (e.target.dataset.f === 'p') slices[i].pct = Number(e.target.value) || 0;
-          const sum = getSum(); $('w-sum').textContent = sum + '%'; $('w-sum').classList.toggle('invalid', Math.abs(sum - 100) > 0.05);
-          draw();
+          const sum = getSum(); $('w-sum').textContent = sum + '%'; $('w-sum').classList.toggle('invalid', Math.abs(sum - 100) > 0.05); draw();
         });
-        $('w-items').addEventListener('click', (e) => {
-          if (e.target.dataset.act === 'rm' && slices.length > 1) { slices.splice(Number(e.target.closest('.wheel-row').dataset.i), 1); equal(); }
-        });
+        $('w-items').addEventListener('click', (e) => { if (e.target.dataset.act === 'rm' && slices.length > 1) { slices.splice(Number(e.target.closest('.wheel-row').dataset.i), 1); equal(); } });
         $('w-add').addEventListener('click', () => { slices.push({ name: String(slices.length + 1), pct: 0 }); equal(); });
         $('w-eq').addEventListener('click', equal);
         $('w-spin').addEventListener('click', () => {
@@ -1381,16 +2093,11 @@
           let bef = 0; for (let j = 0; j < win; j++) bef += Number(slices[j].pct) || 0;
           const targetMod = (1 - (bef + (Number(slices[win].pct) || 0) / 2) / 100) * Math.PI * 2;
           const startAng = ang, curMod = ((startAng % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          const delta = 6 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
-          const t0 = performance.now();
+          const delta = 6 * Math.PI * 2 + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2)), t0 = performance.now();
           const anim = (now) => {
-            const p = Math.min(1, (now - t0) / 3000);
-            ang = startAng + delta * (1 - Math.pow(1 - p, 3)); draw();
+            const p = Math.min(1, (now - t0) / 3000); ang = startAng + delta * (1 - Math.pow(1 - p, 3)); draw();
             if (p < 1) requestAnimationFrame(anim);
-            else {
-              spinning = false; $('w-res').textContent = '▶ ' + slices[win].name;
-              if ($('w-ex').checked && slices.length > 1) { slices.splice(win, 1); equal(); }
-            }
+            else { spinning = false; $('w-res').textContent = '▶ ' + slices[win].name; if ($('w-ex').checked && slices.length > 1) { slices.splice(win, 1); equal(); } }
           };
           requestAnimationFrame(anim);
         });
@@ -1412,8 +2119,7 @@
           for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
               const idx = (y * w + x) * 4;
-              const g = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-              txt += ch[Math.floor((g / 255) * (ch.length - 1))];
+              txt += ch[Math.floor(((0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]) / 255) * (ch.length - 1))];
             }
             txt += '\n';
           }
@@ -1428,13 +2134,11 @@
         drop.addEventListener('click', () => fIn.click());
         fIn.addEventListener('change', (e) => load(e.target.files[0]));
         $('ascii-w').addEventListener('input', (e) => { $('ascii-wval').textContent = e.target.value; conv(); });
-        $('ascii-cs').addEventListener('change', conv);
-        $('ascii-inv').addEventListener('change', conv);
+        $('ascii-cs').addEventListener('change', conv); $('ascii-inv').addEventListener('change', conv);
         $('ascii-copy').addEventListener('click', () => { if (img) navigator.clipboard.writeText(out.textContent).then(() => Jarvis.ui.toast('복사 완료', 'success')); });
         $('ascii-clear').addEventListener('click', () => { img = null; fIn.value = ''; out.textContent = '이미지를 선택하세요.'; });
       }
 
-      /* ================= 휴지통 ================= */
       function renderTrashModal() {
         const el = $('trash-list');
         if (!trashData.length) { el.innerHTML = '<div class="empty">휴지통이 비어 있습니다.</div>'; return; }
@@ -1457,27 +2161,101 @@
         });
 
         $('btn-voice').addEventListener('click', toggleVoice);
-        $('btn-gemini-top').addEventListener('click', () => openGeminiPopup(''));
-        $('btn-gemini-dock').addEventListener('click', () => openGeminiPopup(''));
-        $('btn-settings').addEventListener('click', () => { updateStatusChips(); $('settings-modal').classList.add('open'); });
+        $('btn-gemini-top').addEventListener('click', () => openAiChat('', false));
+        $('btn-gemini-dock').addEventListener('click', () => openAiChat('', false));
+        $('btn-settings').addEventListener('click', () => { updateStatusChips(); syncAiUiState(); $('settings-modal').classList.add('open'); });
 
-        $('g-question').addEventListener('input', refreshGeminiPrompt);
-        $('g-include-ctx').addEventListener('change', refreshGeminiPrompt);
-        $('g-copy-only').addEventListener('click', () => navigator.clipboard.writeText($('g-prompt-preview').value).then(() => Jarvis.ui.toast('프롬프트 복사 완료', 'success')));
-        $('g-launch').addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText($('g-prompt-preview').value); } catch (_) {}
-          Jarvis.ui.toast('프롬프트가 복사되었습니다! 팝업창에 붙여넣기(Ctrl+V) 하세요.', 'success', 3500);
-          window.open('https://gemini.google.com/app', 'jarvis_gemini_popup', 'width=520,height=740,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes');
+        // API 설정
+        $('btn-toggle-key').addEventListener('click', () => {
+          const inp = $('set-api-key'), hide = inp.type === 'text';
+          inp.type = hide ? 'password' : 'text'; $('btn-toggle-key').textContent = hide ? '보기' : '숨김';
+        });
+        $('btn-save-api').addEventListener('click', async () => {
+          const key = $('set-api-key').value.trim(), model = $('set-api-model').value.trim() || 'gemini-2.5-flash';
+          const ok = await saveAiCfgToRepo({ key, model });
+          Jarvis.ui.toast(ok ? 'API 설정이 레포에 저장되었습니다.' : '로컬에 저장되었습니다.', ok ? 'success' : 'warn');
+        });
+        $('btn-del-api').addEventListener('click', async () => {
+          if (!confirm('저장된 Gemini API 키를 레포와 이 브라우저에서 모두 삭제할까요?')) return;
+          await deleteAiCfgFromRepo(); $('set-api-model-sel').style.display = 'none';
+          Jarvis.ui.toast('API 키를 삭제했습니다.', 'info');
+        });
+        $('btn-load-models').addEventListener('click', loadGeminiModels);
+        $('set-api-model-sel').addEventListener('change', (e) => {
+          if (!e.target.value) return; $('set-api-model').value = e.target.value; saveAiCfgToRepo({ model: e.target.value });
+        });
+        $('btn-open-api-guide').addEventListener('click', () => $('api-guide-modal').classList.add('open'));
+        $('guide-go-settings').addEventListener('click', () => {
+          $('api-guide-modal').classList.remove('open'); syncAiUiState(); $('settings-modal').classList.add('open'); $('set-api-key').focus();
+        });
+
+        // 채팅 채널 바 이벤트
+        $('ai-channel-list').addEventListener('click', (e) => {
+          const tab = e.target.closest('[data-ch-id]');
+          if (tab) switchChannel(tab.dataset.chId);
+        });
+        $('btn-ch-new').addEventListener('click', createNewChannel);
+        $('btn-ch-rename').addEventListener('click', renameActiveChannel);
+        $('btn-ch-del').addEventListener('click', deleteActiveChannel);
+
+        // 내장 AI 채팅 이벤트
+        $('btn-ai-guide').addEventListener('click', () => $('api-guide-modal').classList.add('open'));
+        $('ai-go-guide').addEventListener('click', () => $('api-guide-modal').classList.add('open'));
+        $('btn-ai-cfg').addEventListener('click', () => { syncAiUiState(); $('settings-modal').classList.add('open'); $('set-api-key').focus(); });
+        $('ai-go-cfg').addEventListener('click', () => { syncAiUiState(); $('settings-modal').classList.add('open'); $('set-api-key').focus(); });
+        $('btn-ai-resend').addEventListener('click', () => {
+          forceResendAll = true; updateChannelDeltaPreview();
+          Jarvis.ui.toast('다음 질문 때 이 채널에 모든 파일을 다시 보냅니다.', 'info');
+        });
+        $('btn-ai-clear').addEventListener('click', async () => {
+          if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 비울 수 없습니다.', 'warn');
+          const ch = getActiveChannel();
+          if (ch.messages.length && !confirm(`'# ${ch.name}' 채널의 대화만 비우고 새로 시작할까요?`)) return;
+          ch.messages = []; ch.updatedAt = Date.now(); forceResendAll = false;
+          Jarvis.tts.stop(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+          await persistAiChat();
+        });
+        $('ai-auto-tts').addEventListener('change', (e) => saveAiCfgToRepo({ autoTts: e.target.checked }));
+        $('ai-inc-ctx').addEventListener('change', (e) => saveAiCfgToRepo({ includeCtx: e.target.checked }));
+        $('ai-ext-fallback').addEventListener('click', async () => {
+          const q = $('ai-input').value.trim() || '오늘 일정과 메모를 바탕으로 핵심만 정리해줘.';
+          const payload = `[오늘: ${todayStr()}]\n[할일]\n${todosCache.items.filter((t) => !t.done).slice(0, 10).map((t) => `- [${t.date}] ${t.text}`).join('\n') || '없음'}\n\n[질문]\n${q}`;
+          try { await navigator.clipboard.writeText(payload); } catch (_) {}
+          Jarvis.ui.toast('프롬프트 복사 완료! 외부 창에 붙여넣으세요.', 'info', 3000);
+          window.open('https://gemini.google.com/app', 'jarvis_gemini_popup', 'width=520,height=740,resizable=yes,scrollbars=yes');
+        });
+        $('ai-send').addEventListener('click', () => sendAiMessage());
+        $('ai-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAiMessage(); }
+        });
+        $('ai-chat-log').addEventListener('click', async (e) => {
+          const tBtn = e.target.closest('[data-tts-idx]');
+          if (tBtn) {
+            const msg = getActiveChannel().messages[Number(tBtn.dataset.ttsIdx)];
+            if (msg && msg.text) Jarvis.tts.speak(cleanForTts(msg.text));
+            return;
+          }
+          const pBtn = e.target.closest('[data-preview-html]');
+          if (pBtn) {
+            const f = await Jarvis.gh.getFile(pBtn.dataset.previewHtml);
+            if (!f) return Jarvis.ui.toast('HTML 파일을 찾을 수 없습니다.', 'error');
+            lastPreviewCode = f.content || '';
+            $('hp-title').textContent = '👁 ' + (pBtn.dataset.previewName || f.name);
+            $('hp-frame').srcdoc = lastPreviewCode;
+            $('html-preview-modal').classList.add('open');
+          }
+        });
+        $('hp-newtab').addEventListener('click', () => {
+          if (!lastPreviewCode) return;
+          const url = URL.createObjectURL(new Blob([lastPreviewCode], { type: 'text/html;charset=utf-8' }));
+          window.open(url, '_blank', 'noopener,noreferrer');
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
         });
 
         // 하단 도구 서랍 & 위젯 편집
         document.querySelectorAll('[data-open-tool]').forEach((b) => b.addEventListener('click', () => openToolModal(b.dataset.openTool)));
         $('btn-pin-current').addEventListener('click', () => {
-          if (!activeModalTool) return;
-          const wid = activeModalTool;
-          closeToolModal();
-          togglePinWidget(wid);
-          Jarvis.ui.toast('바탕화면에 고정했습니다.', 'success');
+          if (!activeModalTool) return; const wid = activeModalTool; closeToolModal(); togglePinWidget(wid); Jarvis.ui.toast('바탕화면에 고정했습니다.', 'success');
         });
         $('btn-edit-widgets').addEventListener('click', () => {
           document.body.classList.toggle('editing-widgets');
@@ -1488,80 +2266,53 @@
             $('settings-modal').classList.add('open');
           }
         });
-
-        // 위젯 개별 편집(순서/크기/해제)
         $('custom-widgets').addEventListener('click', (e) => {
           const act = e.target.dataset.wact; if (!act) return;
           const card = e.target.closest('[data-wid]'); if (!card) return;
-          const wid = card.dataset.wid;
-          const lay = Jarvis.layout.getJarvis();
-          const idx = lay.widgets.findIndex((w) => w.id === wid);
-          if (idx === -1) return;
+          const lay = Jarvis.layout.getJarvis(), idx = lay.widgets.findIndex((w) => w.id === card.dataset.wid); if (idx === -1) return;
           if (act === 'unpin') lay.widgets.splice(idx, 1);
-          else if (act === 'up' && idx > 0) { const t = lay.widgets[idx - 1]; lay.widgets[idx - 1] = lay.widgets[idx]; lay.widgets[idx] = t; }
-          else if (act === 'down' && idx < lay.widgets.length - 1) { const t = lay.widgets[idx + 1]; lay.widgets[idx + 1] = lay.widgets[idx]; lay.widgets[idx] = t; }
-          else if (act === 'size') {
-            const order = ['sm', 'md', 'lg'];
-            lay.widgets[idx].size = order[(order.indexOf(lay.widgets[idx].size || 'md') + 1) % 3];
-          }
-          Jarvis.layout.saveJarvis(lay);
-          renderCustomWidgets();
+          else if (act === 'up' && idx > 0) [lay.widgets[idx - 1], lay.widgets[idx]] = [lay.widgets[idx], lay.widgets[idx - 1]];
+          else if (act === 'down' && idx < lay.widgets.length - 1) [lay.widgets[idx + 1], lay.widgets[idx]] = [lay.widgets[idx], lay.widgets[idx + 1]];
+          else if (act === 'size') { const order = ['sm', 'md', 'lg']; lay.widgets[idx].size = order[(order.indexOf(lay.widgets[idx].size || 'md') + 1) % 3]; }
+          Jarvis.layout.saveJarvis(lay); renderCustomWidgets();
         });
 
         // 설정 모달
-        $('set-theme-jarvis').addEventListener('click', () => { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); });
-        $('set-theme-friday').addEventListener('click', () => { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); });
+        $('set-theme-jarvis').addEventListener('click', () => { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); renderAiChat(); });
+        $('set-theme-friday').addEventListener('click', () => { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); renderAiChat(); });
         $('set-sfx').addEventListener('change', (e) => Jarvis.settings.set({ sfxEnabled: e.target.checked }));
         $('set-tts').addEventListener('change', (e) => Jarvis.settings.set({ ttsEnabled: e.target.checked }));
-        $('set-voice-key').addEventListener('click', () => {
-          awaitingVoiceKey = true;
-          $('set-voice-key').textContent = '원하는 키를 누르세요...';
-        });
+        $('set-voice-key').addEventListener('click', () => { awaitingVoiceKey = true; $('set-voice-key').textContent = '원하는 키를 누르세요...'; });
         document.querySelectorAll('[data-toggle-pin]').forEach((b) => b.addEventListener('click', () => togglePinWidget(b.dataset.togglePin)));
 
-        // 올인원 백업 & 정규 전환 & PWA 설치
-        $('btn-export-all').addEventListener('click', async () => {
-          await Jarvis.backup.exportAll();
-          Jarvis.ui.toast('올인원 백업 파일을 내려받았습니다.', 'success');
-        });
+        // 백업 / 정규 전환 / PWA
+        $('btn-export-all').addEventListener('click', async () => { await Jarvis.backup.exportAll(); Jarvis.ui.toast('올인원 백업 파일을 내려받았습니다.', 'success'); });
         $('btn-import-all').addEventListener('click', () => $('import-all-file').click());
         $('import-all-file').addEventListener('change', (e) => {
           const f = e.target.files[0]; if (!f) return;
           const rd = new FileReader();
           rd.onload = async (ev) => {
-            try {
-              const cnt = await Jarvis.backup.importAll(JSON.parse(ev.target.result));
-              Jarvis.ui.toast(`올인원 파일 복원 완료 (${cnt}개 항목)`, 'success');
-              applyUiSettings(); syncAll();
-            } catch (err) { Jarvis.ui.toast('복원 실패: ' + err.message, 'error'); }
+            try { const cnt = await Jarvis.backup.importAll(JSON.parse(ev.target.result)); Jarvis.ui.toast(`복원 완료 (${cnt}개 항목)`, 'success'); applyUiSettings(); syncAll(); }
+            catch (err) { Jarvis.ui.toast('복원 실패: ' + err.message, 'error'); }
           };
           rd.readAsText(f, 'utf-8'); e.target.value = '';
         });
         $('btn-switch-regular').addEventListener('click', () => {
-          if (!confirm('정규 로그인 화면으로 이동할까요?\n(아직 올인원 파일을 받지 않았다면 먼저 [⬇ 올인원 다운]을 눌러주세요)')) return;
+          if (!confirm('정규 로그인 화면으로 이동할까요?\n(먼저 [⬇ 올인원 다운]으로 백업하세요)')) return;
           Jarvis.auth.setGuest(false); location.reload();
         });
         $('btn-pwa-install').addEventListener('click', async () => {
-          if (deferredPwaPrompt) {
-            deferredPwaPrompt.prompt();
-            await deferredPwaPrompt.userChoice;
-            deferredPwaPrompt = null;
-          } else {
-            alert('브라우저 주소창 오른쪽의 [앱 설치] 아이콘 또는 메뉴 → [홈 화면에 추가 / 앱 설치]를 눌러 설치할 수 있습니다.');
-          }
+          if (deferredPwaPrompt) { deferredPwaPrompt.prompt(); await deferredPwaPrompt.userChoice; deferredPwaPrompt = null; }
+          else alert('브라우저 주소창의 [앱 설치] 아이콘 또는 메뉴 → [홈 화면에 추가 / 앱 설치]를 눌러 주세요.');
         });
-
         $('btn-sync').addEventListener('click', syncAll);
         $('btn-open-trash').addEventListener('click', () => { renderTrashModal(); $('trash-modal').classList.add('open'); });
         $('btn-logout').addEventListener('click', () => { if (confirm('로그아웃할까요?')) { Jarvis.auth.clear(); location.reload(); } });
 
-        // 모달 닫기
         document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
           if (b.dataset.close === 'tool-modal') closeToolModal();
           else $(b.dataset.close).classList.remove('open');
         }));
-
-        // 타이머 탭
         document.querySelectorAll('[data-ctab]').forEach((b) => b.addEventListener('click', () => {
           document.querySelectorAll('[data-ctab]').forEach((x) => x.classList.remove('active'));
           b.classList.add('active');
@@ -1569,7 +2320,7 @@
           $('ctab-sw').style.display = b.dataset.ctab === 'sw' ? 'flex' : 'none';
         }));
 
-        // D-Day 이벤트
+        // D-Day
         $('dday-add').addEventListener('click', () => {
           const t = $('dday-title').value.trim(), d = $('dday-date').value;
           if (!t || !d) return Jarvis.ui.toast('제목과 날짜를 입력하세요.', 'warn');
@@ -1586,54 +2337,45 @@
           else if (e.target.dataset.act === 'del') {
             const rm = ddayData.splice(idx, 1)[0]; ddayHistory.push(JSON.stringify(ddayData)); renderDdays();
             await Jarvis.trash.add({ type: 'dday', title: `${rm.title} (${rm.date})`, content: rm }, 'trash.json');
-            trashData = await Jarvis.trash.load('trash.json'); $('trash-cnt').textContent = String(trashData.length);
-            await saveDdays();
+            trashData = await Jarvis.trash.load('trash.json'); $('trash-cnt').textContent = String(trashData.length); await saveDdays();
           }
         });
 
-        // 휴지통 액션
+        // 휴지통
         $('trash-list').addEventListener('click', async (e) => {
           const row = e.target.closest('.trash-item'); if (!row) return;
           const id = row.dataset.id;
           if (e.target.dataset.act === 'purge') {
             if (!confirm('영구 삭제할까요?')) return;
-            trashData = await Jarvis.trash.remove(id, 'trash.json');
-            $('trash-cnt').textContent = String(trashData.length); renderTrashModal();
+            trashData = await Jarvis.trash.remove(id, 'trash.json'); $('trash-cnt').textContent = String(trashData.length); renderTrashModal();
           } else if (e.target.dataset.act === 'restore') {
             const it = trashData.find((x) => x.id === id); if (!it) return;
             if (it.type === 'dday' && it.content) { ddayData.push(it.content); await saveDdays(); renderDdays(); }
             else if ((it.type === 'memo' || it.type === 'sandbox') && it.path) { await Jarvis.gh.putFile(it.path, String(it.content || ''), 'Jarvis restore'); }
-            else if (it.type === 'todo' && it.content) { todosCache.items.unshift(it.content); await Jarvis.gh.putJson('todos.json', todosCache, 'Jarvis restore todo'); renderStats(); }
-            trashData = await Jarvis.trash.remove(id, 'trash.json');
-            $('trash-cnt').textContent = String(trashData.length); renderTrashModal();
+            else if (it.type === 'todo' && it.content) { todosCache.items.unshift(it.content); const s = await Jarvis.gh.putJson('todos.json', todosCache, 'Jarvis restore todo', todosSha); todosSha = s.sha; renderStats(); }
+            else if (it.type === 'watchlist' && it.content) { watchlistCache.unshift(it.content); const s = await Jarvis.gh.putJson('notes/watchlist.json', watchlistCache, 'Jarvis restore watchlist', wlSha); wlSha = s.sha; }
+            trashData = await Jarvis.trash.remove(id, 'trash.json'); $('trash-cnt').textContent = String(trashData.length); renderTrashModal();
             Jarvis.ui.toast('복구 완료', 'success');
           }
         });
         $('trash-clear').addEventListener('click', async () => {
           if (!trashData.length || !confirm('휴지통을 비울까요?')) return;
-          trashData = await Jarvis.trash.clearAll('trash.json');
-          $('trash-cnt').textContent = '0'; renderTrashModal();
+          trashData = await Jarvis.trash.clearAll('trash.json'); $('trash-cnt').textContent = '0'; renderTrashModal();
         });
 
-        // 전역 단축키 (Ctrl+K CMD 포커스 / PC 음성 단축키)
+        // 전역 단축키
         document.addEventListener('keydown', (e) => {
           if (awaitingVoiceKey) {
             e.preventDefault();
             if (e.key.length === 1) {
-              Jarvis.settings.set({ voiceKey: e.key.toLowerCase() });
-              awaitingVoiceKey = false;
-              applyUiSettings();
+              Jarvis.settings.set({ voiceKey: e.key.toLowerCase() }); awaitingVoiceKey = false; applyUiSettings();
               Jarvis.ui.toast(`음성 단축키가 '${e.key.toUpperCase()}' 키로 변경되었습니다.`, 'success');
             }
             return;
           }
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-            e.preventDefault(); $('cmd-input').focus(); $('cmd-input').select(); return;
-          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmd-input').focus(); $('cmd-input').select(); return; }
           if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-          if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === Jarvis.settings.get().voiceKey) {
-            e.preventDefault(); toggleVoice();
-          }
+          if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === Jarvis.settings.get().voiceKey) { e.preventDefault(); toggleVoice(); }
         });
       }
 
