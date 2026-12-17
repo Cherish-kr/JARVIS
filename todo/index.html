@@ -1,1 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // 할 일 & 달력</title>
+  <script src="/common.js"></script>
+  <style>
+    :root {
+      --bg-deep: #020a0d;
+      --bg-panel: rgba(5, 22, 30, 0.84);
+      --bg-input: rgba(2, 12, 18, 0.9);
+      --cyan: #00f0ff;
+      --cyan-mid: #00b8cc;
+      --cyan-dim: rgba(0, 240, 255, 0.22);
+      --cyan-glow: rgba(0, 240, 255, 0.45);
+      --red: #ff2a4b;
+      --red-dim: rgba(255, 42, 75, 0.22);
+      --amber: #ffb800;
+      --green: #00ff9d;
+      --text: #d8fbff;
+      --text-dim: #6cb4c0;
+      --font-sans: 'Pretendard', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(0, 240, 255, 0.1), transparent 55%),
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #031016; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    .hud-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim); border-radius: 8px;
+      color: var(--cyan); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .hud-btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.18); border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); transform: translateY(-1px);
+    }
+    .hud-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .hud-btn.primary {
+      background: rgba(0, 240, 255, 0.22); border-color: var(--cyan);
+      color: #fff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .hud-btn.danger {
+      color: var(--red); border-color: var(--red-dim); background: rgba(255, 42, 75, 0.08);
+    }
+    .hud-btn.danger:hover:not(:disabled) {
+      background: rgba(255, 42, 75, 0.2); border-color: var(--red);
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.35);
+    }
+    .hud-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .hud-btn.icon-only { padding: 6px 9px; }
+
+    .hud-input, .hud-select {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--cyan-dim);
+      border-radius: 7px; color: var(--text); padding: 8px 11px;
+      font-size: 13px; font-family: inherit; outline: none;
+    }
+    .hud-input:focus, .hud-
