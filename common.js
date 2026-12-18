@@ -1,16 +1,17 @@
 /**
- * J.A.R.V.I.S. Core Engine (common.js // 자비스.alpha)
+ * J.A.R.V.I.S. Core Engine (common.js // JARVIS:VISON)
  * 위치: 레포 최상단 /common.js
  * 포함: 인증/로컬모드, GitHub CRUD+오프라인캐시+SHA충돌방지, 프라이데이 전면 UI,
  *       전 페이지 공통 AI 음성 오브·심플 자막 바(옆 사진 표시)·델타전송·멀티채널·HTML수정,
  *       구글 TTS 우선 선택 및 자비스(남성)/프라이데이(여성) 톤 분리,
- *       Gemini API 안전 URL 조합 · x-goog-api-key 헤더 인증 · 실제 URL 오류 진단
+ *       하이브리드 실시간 엔진(GPS 시간·Open-Meteo 날씨·Google 검색 그라운딩·HTML 상위모델 자동전환),
+ *       일정/반복(매일·매주·매월) 스키마 정규화 및 안전 추가, HTML 전체화면 실행 뷰어
  * 주의: 맨 앞/뒤에 <script> 태그 없이 순수 JS만 저장할 것
  */
 (function (global) {
   'use strict';
 
-  const VERSION = '자비스.alpha';
+  const VERSION = 'JARVIS:VISON';
   const COOKIE_NAME = 'jarvis_auth_v1';
   const COOKIE_DAYS = 30;
   const GUEST_KEY = 'jarvis_guest_mode_v1';
@@ -20,6 +21,8 @@
   const LAYOUT_KEY = 'jarvis_layout_v2';
   const TIMER_STORAGE_KEY = 'jarvis_timer_state_v1';
   const SECRET_BRIDGE_KEY = 'jarvis_secret_handoff_v1';
+  const GEO_CACHE_KEY = 'jarvis_geo_cache_v1';
+  const GEO_TTL_MS = 10 * 60 * 1000;
   const TRASH_TTL_MS = 48 * 60 * 60 * 1000;
 
   const AI_CFG_KEY = 'jarvis_gemini_api_v1';
@@ -28,7 +31,12 @@
   const AI_CHAT_LEGACY_KEY = 'jarvis_ai_chat_v2';
   const AI_CHAT_PATH = 'ai_chat.json';
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+  const DEFAULT_HTML_MODEL = 'gemini-3.8-flash';
+
   const GEMINI_BASE = ['https:', '', 'generativelanguage.googleapis.com', 'v1beta', 'models'].join('/');
+  const OPEN_METEO_URL = ['https:', '', 'api.open-meteo.com', 'v1', 'forecast'].join('/');
+  const GEO_REVERSE_URL = ['https:', '', 'api.bigdatacloud.net', 'data', 'reverse-geocode-client'].join('/');
+
   const MAX_API_MSGS = 30;
   const MAX_STORED_MSGS_PER_CH = 30;
   const MAX_FILE_CHARS = 42000;
@@ -36,6 +44,7 @@
   const MAX_IMAGES = 4;
   const MAX_HISTORY_IMG_MSGS = 3;
   const ACTION_RE = /```jarvis_actions\s*([\s\S]*?)```/gi;
+  let actionSeq = 0;
 
   const DEFAULT_SETTINGS = {
     theme: 'jarvis',
@@ -43,6 +52,9 @@
     sfxEnabled: true,
     ttsEnabled: true
   };
+
+  const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const TODO_TYPE_LABEL = { once: '1회', daily: '매일', weekly: '매주', monthly: '매월' };
 
   function getRootPrefix() {
     const p = location.pathname.replace(/\/+$/, '');
@@ -62,17 +74,71 @@
     return String(token || '').replace(/\s+/g, '');
   }
 
-  function cleanModel(model) {
-    return String(model || DEFAULT_MODEL).trim().replace(/^models\//, '').replace(/\s+/g, '') || DEFAULT_MODEL;
+  function cleanModel(model, fallback) {
+    return String(model || fallback || DEFAULT_MODEL).trim().replace(/^models\//, '').replace(/\s+/g, '') || (fallback || DEFAULT_MODEL);
   }
 
   function safeJsonParse(raw, fallback) {
     try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
   }
 
-  function todayStr() {
-    const d = new Date(), p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  function todayStr(tz) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz || undefined,
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+      const parts = fmt.formatToParts(new Date());
+      const y = parts.find((x) => x.type === 'year').value;
+      const m = parts.find((x) => x.type === 'month').value;
+      const d = parts.find((x) => x.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    } catch (_) {
+      const d = new Date(), p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+  }
+
+  function formatNowInfo(tz) {
+    const now = new Date();
+    const useTz = tz || (Intl.DateTimeFormat().resolvedOptions().timeZone || undefined);
+    try {
+      const dStr = todayStr(useTz);
+      const tFmt = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: useTz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+      });
+      const t24Fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: useTz, hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      const wdFmt = new Intl.DateTimeFormat('ko-KR', { timeZone: useTz, weekday: 'short' });
+      const [y, m, d] = dStr.split('-');
+      const wd = wdFmt.format(now);
+      const timeKo = tFmt.format(now);
+      const time24 = t24Fmt.format(now);
+      return {
+        dateStr: dStr,
+        weekday: wd,
+        time24,
+        timeKo,
+        timeZone: useTz || '로컬',
+        fullText: `${y}년 ${Number(m)}월 ${Number(d)}일 ${wd}요일 ${timeKo}`,
+        compact: `${dStr} (${wd}) ${time24}`
+      };
+    } catch (_) {
+      const p = (n) => String(n).padStart(2, '0');
+      const dStr = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+      const wd = WEEKDAYS_KO[now.getDay()];
+      const t24 = `${p(now.getHours())}:${p(now.getMinutes())}`;
+      return {
+        dateStr: dStr,
+        weekday: wd,
+        time24: t24,
+        timeKo: t24,
+        timeZone: '로컬',
+        fullText: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${wd}요일 ${t24}`,
+        compact: `${dStr} (${wd}) ${t24}`
+      };
+    }
   }
 
   function isSecretPath(p) {
@@ -87,6 +153,14 @@
     return s;
   }
 
+  function normalizeTodoType(val) {
+    const s = String(val || '').trim().toLowerCase();
+    if (['daily', 'everyday', 'day'].includes(s) || /매일|하루마다|날마다|일간|데일리/.test(s)) return 'daily';
+    if (['weekly', 'week'].includes(s) || /매주|주마다|주간/.test(s)) return 'weekly';
+    if (['monthly', 'month'].includes(s) || /매월|매달|달마다|월간/.test(s)) return 'monthly';
+    return 'once';
+  }
+
   function fnvHash(str) {
     const s = String(str || '');
     let h = 2166136261;
@@ -95,6 +169,18 @@
       h = Math.imul(h, 16777619);
     }
     return 'h' + (h >>> 0).toString(16) + '_' + s.length;
+  }
+
+  async function fetchJsonTimeout(url, timeoutMs = 6000) {
+    const ctrl = ('AbortController' in window) ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
   }
 
   /* =========================================================
@@ -135,7 +221,7 @@
   }
 
   /* =========================================================
-   * 2. 설정 & F.R.I.D.A.Y. 전면 깔끔 리디자인 CSS
+   * 2. 설정 & F.R.I.D.A.Y. 전면 UI + 전체화면 HTML 뷰어 CSS
    * ========================================================= */
   const settings = {
     get() {
@@ -197,7 +283,7 @@
       const uiStyle = document.createElement('style');
       uiStyle.id = 'jarvis-global-ui-style';
       uiStyle.textContent = [
-        '/* ===== 전 페이지 공통 AI 음성 플로팅 오브 & 심플 자막 바 ===== */',
+        '/* ===== 전 페이지 공통 AI 음성 플로팅 오브 & 심플 자막 바 & HTML 전체화면 뷰어 ===== */',
         '@keyframes jgPulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(255,42,75,0.55); } 50% { box-shadow: 0 0 0 10px rgba(255,42,75,0); } }',
         '@keyframes jgPulseAmber { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.55); } 50% { box-shadow: 0 0 0 10px rgba(245,158,11,0); } }',
         '@keyframes jgSpin { to { transform: rotate(360deg); } }',
@@ -265,7 +351,20 @@
         '.jg-modal-card { background: var(--panel-strong, #04131b); border: 1px solid var(--cyan-dim, rgba(0,240,255,0.35)); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-width: min(94vw, 880px); max-height: 88vh; }',
         '.jg-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--cyan, #00f0ff); font-size: 13px; font-weight: 700; }',
         '#jg-lightbox-img { max-width: 100%; max-height: 76vh; border-radius: 7px; }',
-        '#jg-hp-frame { width: min(86vw, 820px); height: min(72vh, 660px); border: 1px solid var(--cyan-dim, rgba(0,240,255,0.3)); border-radius: 7px; background: #fff; }',
+        '/* ===== HTML 실행 전체화면 뷰어 ===== */',
+        '#jg-hp-modal { z-index: 3200; padding: 0; background: #000; backdrop-filter: none; }',
+        '#jg-hp-modal .jg-hp-shell { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #000; border: none; border-radius: 0; padding: 0; margin: 0; }',
+        '#jg-hp-modal .jg-hp-bar { height: 42px; min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(0px, env(safe-area-inset-top)) 10px 0 12px; background: rgba(10, 14, 18, 0.96); border-bottom: 1px solid rgba(0, 240, 255, 0.28); color: var(--cyan, #00f0ff); font-size: 12.5px; font-weight: 700; flex-shrink: 0; }',
+        'html[data-theme="friday"] #jg-hp-modal .jg-hp-bar { background: #1d1f25; border-bottom-color: #323642; color: #fbbf24; }',
+        '#jg-hp-modal .jg-hp-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }',
+        '#jg-hp-modal .jg-hp-pill { height: 28px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--cyan-dim, rgba(0,240,255,0.3)); background: rgba(255,255,255,0.06); color: #eceef2; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }',
+        '#jg-hp-modal .jg-hp-pill:hover { border-color: var(--cyan, #00f0ff); }',
+        '#jg-hp-modal .jg-hp-pill.danger { color: #ff8aa0; border-color: rgba(255,42,75,0.4); }',
+        '#jg-hp-frame { flex: 1; width: 100%; height: 100%; border: none; border-radius: 0; background: #fff; display: block; }',
+        '#jg-hp-modal.pure-full .jg-hp-bar { display: none; }',
+        '#jg-hp-float-exit { display: none; position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 3250; gap: 5px; }',
+        '#jg-hp-modal.pure-full #jg-hp-float-exit { display: inline-flex; align-items: center; }',
+        '#jg-hp-float-exit button { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.32); background: rgba(0,0,0,0.58); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(5px); }',
         '@media (max-width: 640px) { .jg-thumb-wrap { width: 44px; height: 44px; } .jg-sub-text { font-size: 13.5px; } .jg-sub-main { gap: 7px; } .jg-ico-btn { width: 28px; height: 28px; font-size: 12px; } #jarvis-global-sub { width: calc(100vw - 14px); padding: 8px 9px; } }',
         '@media (min-width: 821px) { body.jg-has-dock #jarvis-global-orb { bottom: 16px; } }'
       ].join('\n');
@@ -293,7 +392,150 @@
   };
 
   /* =========================================================
-   * 3. 전자음 효과음 (Web Audio API) & 구글 TTS 남/여 톤 분리
+   * 3. GPS 위치 & Open-Meteo 무료 날씨 & 실시간 시각 엔진
+   * ========================================================= */
+  const geo = {
+    getCached() {
+      const c = safeJsonParse(localStorage.getItem(GEO_CACHE_KEY), null);
+      if (!c || !Number.isFinite(c.lat) || !Number.isFinite(c.lon)) return null;
+      if ((Date.now() - (c.ts || 0)) > GEO_TTL_MS) return null;
+      return c;
+    },
+    async getCoords(forceRefresh = false) {
+      if (!forceRefresh) {
+        const cached = geo.getCached();
+        if (cached) return Object.assign({ ok: true, fromCache: true }, cached);
+      }
+      if (!('geolocation' in navigator)) {
+        return { ok: false, error: '이 브라우저는 GPS 위치 기능을 지원하지 않습니다.' };
+      }
+      try {
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: false,
+            timeout: 7000,
+            maximumAge: 300000
+          });
+        });
+        const lat = Number(pos.coords.latitude.toFixed(4));
+        const lon = Number(pos.coords.longitude.toFixed(4));
+        let place = '';
+        try {
+          const revUrl = `${GEO_REVERSE_URL}?latitude=${lat}&longitude=${lon}&localityLanguage=ko`;
+          const rev = await fetchJsonTimeout(revUrl, 3500);
+          const parts = [];
+          if (rev && rev.principalSubdivision) parts.push(rev.principalSubdivision);
+          const city = rev && (rev.city || rev.locality);
+          if (city && !parts.includes(city)) parts.push(city);
+          place = parts.join(' ').trim();
+        } catch (_) {}
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul';
+        const data = { lat, lon, place: place || `현재 위치(${lat.toFixed(2)}, ${lon.toFixed(2)})`, timeZone, ts: Date.now() };
+        try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+        return Object.assign({ ok: true }, data);
+      } catch (err) {
+        const msg = err && err.code === 1
+          ? '브라우저 위치(GPS) 권한이 거부되었습니다. 주소창 자물쇠/권한 설정에서 위치를 허용해 주세요.'
+          : 'GPS 위치를 가져오지 못했습니다. (시간 초과 또는 수신 불가)';
+        return { ok: false, error: msg };
+      }
+    },
+    formatNow: formatNowInfo
+  };
+
+  function wmoCodeKo(code) {
+    const c = Number(code);
+    if (c === 0) return '맑음';
+    if (c === 1) return '대체로 맑음';
+    if (c === 2) return '구름 조금';
+    if (c === 3) return '흐림';
+    if (c === 45 || c === 48) return '안개';
+    if (c >= 51 && c <= 57) return '이슬비';
+    if (c >= 61 && c <= 65) return '비';
+    if (c === 66 || c === 67) return '어는 비';
+    if (c >= 71 && c <= 77) return '눈';
+    if (c >= 80 && c <= 82) return '소나기';
+    if (c === 85 || c === 86) return '눈 소나기';
+    if (c >= 95) return '천둥번개';
+    return '흐림';
+  }
+
+  const weather = {
+    async getCurrent(forceRefresh = false) {
+      const loc = await geo.getCoords(forceRefresh);
+      if (!loc.ok) return { ok: false, error: loc.error };
+      const params = [
+        `latitude=${encodeURIComponent(loc.lat)}`,
+        `longitude=${encodeURIComponent(loc.lon)}`,
+        'current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',
+        'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+        'timezone=auto',
+        'forecast_days=3'
+      ].join('&');
+      try {
+        const data = await fetchJsonTimeout(`${OPEN_METEO_URL}?${params}`, 7000);
+        const cur = (data && data.current) || {};
+        const daily = (data && data.daily) || {};
+        const tz = (data && data.timezone) || loc.timeZone;
+        if (tz && tz !== loc.timeZone) {
+          const cached = geo.getCached();
+          if (cached) {
+            cached.timeZone = tz;
+            try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cached)); } catch (_) {}
+          }
+        }
+        return {
+          ok: true,
+          place: loc.place,
+          lat: loc.lat,
+          lon: loc.lon,
+          timeZone: tz,
+          current: {
+            temp: Math.round(Number(cur.temperature_2m)),
+            feelsLike: Math.round(Number(cur.apparent_temperature)),
+            humidity: Math.round(Number(cur.relative_humidity_2m)),
+            wind: Number(cur.wind_speed_10m || 0).toFixed(1),
+            precip: Number(cur.precipitation || 0),
+            desc: wmoCodeKo(cur.weather_code)
+          },
+          daily: [0, 1, 2].map((i) => ({
+            date: daily.time && daily.time[i],
+            desc: daily.weather_code && daily.weather_code[i] != null ? wmoCodeKo(daily.weather_code[i]) : '',
+            max: daily.temperature_2m_max && daily.temperature_2m_max[i] != null ? Math.round(daily.temperature_2m_max[i]) : null,
+            min: daily.temperature_2m_min && daily.temperature_2m_min[i] != null ? Math.round(daily.temperature_2m_min[i]) : null,
+            rainProb: daily.precipitation_probability_max && daily.precipitation_probability_max[i] != null ? Math.round(daily.precipitation_probability_max[i]) : null
+          }))
+        };
+      } catch (err) {
+        return { ok: false, error: '날씨 정보를 불러오지 못했습니다: ' + (err.message || err) };
+      }
+    },
+    formatReply(w, userText) {
+      const c = w.current;
+      const d0 = w.daily[0] || {};
+      const d1 = w.daily[1] || {};
+      const d2 = w.daily[2] || {};
+      const askTomorrow = /내일/.test(userText);
+      const askDayAfter = /모레/.test(userText);
+      const askForecast = /예보|주간|비\s*(올|예보)|우산/.test(userText);
+      let msg = `현재 ${w.place} 날씨는 ${c.desc}, 기온 ${c.temp}°C(체감 ${c.feelsLike}°C), 습도 ${c.humidity}%입니다.`;
+      if (d0.max != null && d0.min != null) {
+        msg += ` 오늘 최고 ${d0.max}°C / 최저 ${d0.min}°C`;
+        if (d0.rainProb != null) msg += `, 강수확률 ${d0.rainProb}%`;
+        msg += '입니다.';
+      }
+      if ((askTomorrow || askForecast) && d1.max != null) {
+        msg += ` 내일은 ${d1.desc}, ${d1.min}°C~${d1.max}°C${d1.rainProb != null ? `(강수 ${d1.rainProb}%)` : ''} 예상됩니다.`;
+      }
+      if (askDayAfter && d2.max != null) {
+        msg += ` 모레는 ${d2.desc}, ${d2.min}°C~${d2.max}°C${d2.rainProb != null ? `(강수 ${d2.rainProb}%)` : ''} 예상됩니다.`;
+      }
+      return msg;
+    }
+  };
+
+  /* =========================================================
+   * 4. 전자음 효과음 (Web Audio API) & 구글 TTS 남/여 톤 분리
    * ========================================================= */
   let audioCtxCache = null;
   function getAudioCtx() {
@@ -401,7 +643,7 @@
   };
 
   /* =========================================================
-   * 4. 로컬 가상 파일시스템 (비로그인) & 오프라인 캐시
+   * 5. 로컬 가상 파일시스템 (비로그인) & 오프라인 캐시
    * ========================================================= */
   function readLocalFs() {
     const obj = safeJsonParse(localStorage.getItem(LOCAL_FS_KEY), {});
@@ -453,7 +695,7 @@
   }
 
   /* =========================================================
-   * 5. 인증 (정규 GitHub 쿠키 + 비로그인 로컬 모드)
+   * 6. 인증 (정규 GitHub 쿠키 + 비로그인 로컬 모드)
    * ========================================================= */
   const auth = {
     isGuest() { return localStorage.getItem(GUEST_KEY) === '1' && !auth.getGitHub(); },
@@ -520,7 +762,7 @@
   };
 
   /* =========================================================
-   * 6. GitHub REST API + 오프라인 캐시 + SHA 충돌 방지
+   * 7. GitHub REST API + 오프라인 캐시 + SHA 충돌 방지
    * ========================================================= */
   function encodePath(path) {
     return String(path || '').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
@@ -633,7 +875,7 @@
   };
 
   /* =========================================================
-   * 7. 올인원 백업 / 휴지통 / 암호화 / 타이머 / 히스토리 / 가드 / UI
+   * 8. 올인원 백업 / 휴지통 / 암호화 / 타이머 / 히스토리 / 가드 / UI
    * ========================================================= */
   const backup = {
     async exportAll() {
@@ -656,7 +898,7 @@
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `jarvis_alpha_allinone_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `jarvis_vison_allinone_${new Date().toISOString().slice(0, 10)}.json`;
       a.click(); URL.revokeObjectURL(a.href); return bundle;
     },
     async importAll(bundleObj) {
@@ -809,6 +1051,20 @@
     }
   };
 
+  let lastPreviewCode = '';
+  function closeFullscreenHtml() {
+    const hp = document.getElementById('jg-hp-modal');
+    const frame = document.getElementById('jg-hp-frame');
+    if (hp) {
+      hp.classList.remove('open');
+      hp.classList.remove('pure-full');
+    }
+    if (frame) frame.srcdoc = '';
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
   const ui = {
     escapeHtml(str) {
       const amp = String.fromCharCode(38);
@@ -824,6 +1080,17 @@
       const d = new Date(ts), pad = (n) => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     },
+    openFullscreenHtml(htmlCode, title, pureFull = false) {
+      ensureGlobalUi();
+      lastPreviewCode = String(htmlCode || '');
+      const hp = document.getElementById('jg-hp-modal');
+      const frame = document.getElementById('jg-hp-frame');
+      document.getElementById('jg-hp-title').textContent = '⛶ ' + (title || 'HTML 실행');
+      frame.srcdoc = lastPreviewCode;
+      hp.classList.toggle('pure-full', Boolean(pureFull));
+      hp.classList.add('open');
+    },
+    closeFullscreenHtml,
     toast(message, type = 'info', duration = 2600) {
       let box = document.getElementById('jarvis-toast-container');
       if (!box) {
@@ -861,7 +1128,7 @@
   };
 
   /* =========================================================
-   * 8. 전 페이지 공통 AI 음성·자막·사진·멀티채널 엔진 (Jarvis.ai)
+   * 9. 전 페이지 공통 AI 하이브리드 엔진 (Jarvis.ai)
    * ========================================================= */
   let aiCfgSha = null, aiCfgSyncedRepo = false;
   let aiChatSha = null;
@@ -880,7 +1147,7 @@
   let emptySilenceCount = 0, voiceRestartTimer = null, speakRunId = 0, userSpeakDecayTimer = null;
   let subIdleTimer = null, keyCaptureFlag = false, subBarOpen = false;
   let onOpenFullChatCb = null, onTimerStartCb = null;
-  let globalDomReady = false, lastPreviewCode = '';
+  let globalDomReady = false;
 
   function emit(name, detail) {
     try { window.dispatchEvent(new CustomEvent('jarvis:' + name, { detail: detail || {} })); } catch (_) {}
@@ -954,13 +1221,20 @@
 
   function getAiCfg() {
     const p = safeJsonParse(localStorage.getItem(AI_CFG_KEY), {});
-    return Object.assign({ key: '', model: DEFAULT_MODEL, autoTts: true, includeCtx: true }, p);
+    return Object.assign({
+      key: '',
+      model: DEFAULT_MODEL,
+      htmlModel: DEFAULT_HTML_MODEL,
+      autoTts: true,
+      includeCtx: true
+    }, p);
   }
 
   function setAiCfgLocal(partial) {
     const merged = Object.assign(getAiCfg(), partial || {});
     if (partial && partial.key !== undefined) merged.key = cleanToken(partial.key);
-    if (partial && partial.model !== undefined) merged.model = cleanModel(partial.model);
+    if (partial && partial.model !== undefined) merged.model = cleanModel(partial.model, DEFAULT_MODEL);
+    if (partial && partial.htmlModel !== undefined) merged.htmlModel = cleanModel(partial.htmlModel, DEFAULT_HTML_MODEL);
     try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(merged)); } catch (_) {}
     emit('ai-cfg', merged);
     return merged;
@@ -1070,6 +1344,42 @@
     return chunks.map((s) => s.trim()).filter(Boolean);
   }
 
+  /* ---- 요청 분류기 (3번 하이브리드 + HTML 상위모델 자동전환) ---- */
+  function hasExplicitPlace(text) {
+    const m = String(text || '').match(/([가-힣A-Za-z]{2,10})(?:의|시|군|구|동|읍|면|도)?\s+(?:날씨|기온|온도|비|눈|예보|미세먼지|몇\s*시|현재\s*시간|시간)/);
+    if (!m) return false;
+    const token = m[1].toLowerCase();
+    const generic = /^(오늘|내일|모레|지금|현재|여기|이곳|우리|우리나라|동네|집|밖|바깥|주변|근처|주말|이번|이번주|다음주|아침|점심|저녁|밤|새벽|오전|오후|방금|요즘|아까|실시간|기상|대충|전체|오늘의|내일의|지금의|현재의|여기선|오늘은|내일은|모레는|지금은|현재는|여기는|현재위치|위치|gps)$/;
+    return !generic.test(token);
+  }
+
+  function classifyRequest(text, hasImages) {
+    const t = String(text || '').trim();
+    const isCrud = /(할\s*일|투두|일정|루틴|추가|등록|수정|삭제|지워|완료|체크|메모|시청\s*기록|디데이|d-?day|타이머|알람)/i.test(t);
+    const isHtml = !hasImages
+      ? /(html|htm|css|javascript|웹\s*페이지|웹페이지|샌드박스|sandbox|html_write|html_patch|페이지\s*(만들|짜|수정|고쳐)|게임\s*(만들|짜)|계산기\s*(만들|짜)|코드\s*(짜|작성|수정|리팩터))/i.test(t)
+      : /(html|웹\s*페이지|샌드박스|코드\s*(짜|작성|수정))/i.test(t);
+
+    if (!hasImages && !isCrud && !isHtml) {
+      const explicitPlace = hasExplicitPlace(t);
+      const isTime = /(지금\s*)?(몇\s*시|현재\s*시간|시간\s*(좀|알려|몇|어때)|오늘\s*(며칠|몇\s*일|무슨\s*요일|날짜)|무슨\s*요일|며칠이)/.test(t) && !/걸리|소요|영업|상영|출발|도착/.test(t);
+      if (isTime && !explicitPlace) return 'local_time';
+
+      const isAir = /미세먼지|초미세먼지|공기질|황사/.test(t);
+      const isWeather = /(날씨|기온|온도|비\s*(와|오|올|예보)|눈\s*(와|오|올)|우산\s*(챙|필요)|습도|체감\s*온도)/.test(t);
+      if (isWeather && !explicitPlace && !isAir) return 'gps_weather';
+      if (isAir || ((isWeather || isTime) && explicitPlace)) return 'web_search';
+    }
+
+    if (isHtml) return 'html';
+
+    const isRealtime = !isCrud && /(뉴스|환율|달러|엔화|유로|비트코인|주가|주식|코스피|나스닥|검색|최신|요즘|속보|경기\s*결과|스코어|순위|개봉|실시간|오늘\s*이슈|미세먼지|초미세먼지|공기질)/i.test(t);
+    if (isRealtime) return 'web_search';
+
+    return 'default';
+  }
+
+  /* ---- 글로벌 미니 DOM ---- */
   function ensureGlobalUi() {
     if (globalDomReady || !document.body) return;
     globalDomReady = true;
@@ -1080,7 +1390,7 @@
     const orb = document.createElement('button');
     orb.type = 'button';
     orb.id = 'jarvis-global-orb';
-    orb.title = 'AI 음성 대화 (단축키 변경: 메인 설정)';
+    orb.title = `AI 음성 대화 (${VERSION} · 단축키 변경: 메인 설정)`;
     orb.setAttribute('data-vstate', 'idle');
     orb.innerHTML = '<span class="jg-orb-ico">🎙</span>';
     document.body.appendChild(orb);
@@ -1110,7 +1420,7 @@
       '  </div>',
       '</div>',
       '<div id="jg-sub-input-row" class="jg-sub-input-row">',
-      '  <input id="jg-sub-input" class="jg-sub-input" type="text" placeholder="짧게 질문 입력 (사진 붙여넣기 Ctrl+V 가능) · Enter 전송" autocomplete="off" />',
+      '  <input id="jg-sub-input" class="jg-sub-input" type="text" placeholder="짧게 질문 입력 (날씨·시간·검색·일정) · Enter 전송" autocomplete="off" />',
       '  <button type="button" class="jg-ico-btn" id="jg-sub-send" title="전송" style="width:auto; padding:0 10px; font-size:12px;">전송</button>',
       '</div>'
     ].join('\n');
@@ -1133,7 +1443,24 @@
     const hp = document.createElement('div');
     hp.id = 'jg-hp-modal';
     hp.className = 'jg-modal-bg';
-    hp.innerHTML = '<div class="jg-modal-card"><div class="jg-modal-head"><span id="jg-hp-title">👁 HTML 미리보기</span><div style="display:flex;gap:5px;"><button type="button" class="jg-ico-btn" id="jg-hp-newtab" style="width:auto;padding:0 8px;font-size:11px;">↗ 새 탭</button><button type="button" class="jg-ico-btn" id="jg-hp-close">✕</button></div></div><iframe id="jg-hp-frame" title="HTML Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe></div>';
+    hp.innerHTML = [
+      '<div id="jg-hp-shell" class="jg-hp-shell">',
+      '  <div class="jg-hp-bar">',
+      '    <span id="jg-hp-title">⛶ HTML 실행</span>',
+      '    <div class="jg-hp-acts">',
+      '      <button type="button" class="jg-hp-pill" id="jg-hp-pure" title="상단 바 숨기기">▬ 바 숨김</button>',
+      '      <button type="button" class="jg-hp-pill" id="jg-hp-fs" title="브라우저 전체화면">⛶ 전체화면</button>',
+      '      <button type="button" class="jg-hp-pill" id="jg-hp-newtab" title="새 탭에서 열기">↗ 새 탭</button>',
+      '      <button type="button" class="jg-hp-pill danger" id="jg-hp-close" title="닫기 (ESC)">✕ 닫기</button>',
+      '    </div>',
+      '  </div>',
+      '  <iframe id="jg-hp-frame" title="HTML Fullscreen" allowfullscreen allow="fullscreen; geolocation; clipboard-read; clipboard-write" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>',
+      '</div>',
+      '<div id="jg-hp-float-exit">',
+      '  <button type="button" id="jg-hp-bar-show">▾ 바 보기</button>',
+      '  <button type="button" id="jg-hp-float-close">✕ 닫기</button>',
+      '</div>'
+    ].join('\n');
     document.body.appendChild(hp);
 
     orb.addEventListener('click', () => ai.toggleVoice());
@@ -1190,8 +1517,15 @@
     });
     document.getElementById('jg-lb-close').addEventListener('click', () => lb.classList.remove('open'));
     lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
-    document.getElementById('jg-hp-close').addEventListener('click', () => hp.classList.remove('open'));
-    hp.addEventListener('click', (e) => { if (e.target === hp) hp.classList.remove('open'); });
+    document.getElementById('jg-hp-close').addEventListener('click', closeFullscreenHtml);
+    document.getElementById('jg-hp-float-close').addEventListener('click', closeFullscreenHtml);
+    document.getElementById('jg-hp-pure').addEventListener('click', () => hp.classList.add('pure-full'));
+    document.getElementById('jg-hp-bar-show').addEventListener('click', () => hp.classList.remove('pure-full'));
+    document.getElementById('jg-hp-fs').addEventListener('click', () => {
+      const shell = document.getElementById('jg-hp-shell');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (shell && shell.requestFullscreen) shell.requestFullscreen().catch(() => ui.toast('이 환경에서는 전체화면 API가 제한됩니다.', 'warn'));
+    });
     document.getElementById('jg-hp-newtab').addEventListener('click', () => {
       if (!lastPreviewCode) return;
       const url = URL.createObjectURL(new Blob([lastPreviewCode], { type: 'text/html;charset=utf-8' }));
@@ -1265,7 +1599,7 @@
         b.type = 'button';
         b.className = 'jg-sub-html-btn';
         b.setAttribute('data-jg-hp', '1');
-        b.textContent = '👁 ' + lastHtmlAction.name;
+        b.textContent = '⛶ ' + lastHtmlAction.name;
         txtEl.appendChild(b);
       }
     }
@@ -1567,6 +1901,9 @@
         todosRes = await gh.getJson('todos.json', { items: [], routines: { daily: '', weekly: '', monthly: '' } });
         if (!todosRes.data || typeof todosRes.data !== 'object') todosRes.data = { items: [], routines: { daily: '', weekly: '', monthly: '' } };
         if (!Array.isArray(todosRes.data.items)) todosRes.data.items = [];
+        if (!todosRes.data.routines || typeof todosRes.data.routines !== 'object') {
+          todosRes.data.routines = { daily: '', weekly: '', monthly: '' };
+        }
       }
       return todosRes.data;
     };
@@ -1598,35 +1935,75 @@
 
         if (act === 'todo_add') {
           const td = await ensureTodos();
-          const text = String(a.text || '').trim(); if (!text) throw new Error('할 일 내용이 비어 있습니다.');
-          const id = 'td_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          const text = String(a.text || a.title || a.content || a.name || '').trim();
+          if (!text) throw new Error('할 일 내용이 비어 있습니다.');
+          const id = 'td_' + Date.now() + '_' + (++actionSeq) + '_' + Math.random().toString(36).slice(2, 5);
           const date = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : todayStr();
-          td.items.unshift({ id, text, date, type: ['once', 'daily', 'weekly', 'monthly'].includes(a.type) ? a.type : 'once', done: Boolean(a.done) });
-          todosChanged = true; results.push({ ok: true, summary: `할 일 추가: ${text} (${date})` });
+          const type = normalizeTodoType(a.type || a.repeat || a.recurrence || a.frequency || a.cycle);
+          const item = { id, text, date, type, done: Boolean(a.done) };
+          if (type !== 'once') {
+            item.doneDates = a.done ? [date] : [];
+            const dt = new Date(date + 'T00:00:00');
+            if (type === 'weekly' && !isNaN(dt.getTime())) item.weekday = dt.getDay();
+            if (type === 'monthly' && !isNaN(dt.getTime())) item.monthDay = dt.getDate();
+          }
+          td.items.unshift(item);
+          todosChanged = true;
+          results.push({ ok: true, summary: `할 일 추가 [${TODO_TYPE_LABEL[type] || '1회'}]: ${text} (${date}${type !== 'once' ? ' 시작' : ''})` });
         } else if (act === 'todo_update') {
           const td = await ensureTodos();
-          const idx = findIdx(td.items, a.id, a.matchText, 'text');
+          const idx = findIdx(td.items, a.id, a.matchText || a.matchTitle, 'text');
           if (idx === -1) throw new Error('할 일을 찾지 못함');
           const it = td.items[idx];
-          if (a.text != null) it.text = String(a.text).trim();
+          const nextText = a.text != null ? a.text : (a.title != null ? a.title : null);
+          if (nextText != null) it.text = String(nextText).trim();
           if (a.date != null && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) it.date = a.date;
-          if (typeof a.done === 'boolean') it.done = a.done;
-          if (['once', 'daily', 'weekly', 'monthly'].includes(a.type)) it.type = a.type;
-          todosChanged = true; results.push({ ok: true, summary: `할 일 수정: ${it.text}` });
+          if (a.type != null || a.repeat != null || a.recurrence != null || a.frequency != null || a.cycle != null) {
+            it.type = normalizeTodoType(a.type || a.repeat || a.recurrence || a.frequency || a.cycle);
+            if (it.type !== 'once') {
+              const dt = new Date((it.date || todayStr()) + 'T00:00:00');
+              if (it.type === 'weekly' && !isNaN(dt.getTime())) it.weekday = dt.getDay();
+              if (it.type === 'monthly' && !isNaN(dt.getTime())) it.monthDay = dt.getDate();
+            }
+          }
+          if (typeof a.done === 'boolean') {
+            const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : todayStr();
+            if (it.type && it.type !== 'once') {
+              if (!Array.isArray(it.doneDates)) it.doneDates = [];
+              if (a.done && !it.doneDates.includes(targetDate)) it.doneDates.push(targetDate);
+              if (!a.done) it.doneDates = it.doneDates.filter((d) => d !== targetDate);
+            }
+            it.done = a.done;
+          }
+          todosChanged = true;
+          results.push({ ok: true, summary: `할 일 수정 [${TODO_TYPE_LABEL[it.type] || '1회'}]: ${it.text}` });
         } else if (act === 'todo_delete') {
           const td = await ensureTodos();
-          const idx = findIdx(td.items, a.id, a.matchText, 'text');
+          const idx = findIdx(td.items, a.id, a.matchText || a.matchTitle, 'text');
           if (idx === -1) throw new Error('할 일을 찾지 못함');
           const [rm] = td.items.splice(idx, 1);
-          todosChanged = true; trashQueue.push({ type: 'todo', title: `${rm.text} (${rm.date || ''})`, content: rm });
+          todosChanged = true;
+          trashQueue.push({ type: 'todo', title: `${rm.text} (${rm.date || ''})`, content: rm });
           results.push({ ok: true, summary: `할 일 삭제(휴지통): ${rm.text}` });
         } else if (act === 'routine_set') {
           const td = await ensureTodos();
-          if (!td.routines) td.routines = { daily: '', weekly: '', monthly: '' };
-          if (a.daily !== undefined) td.routines.daily = String(a.daily).trim();
-          if (a.weekly !== undefined) td.routines.weekly = String(a.weekly).trim();
-          if (a.monthly !== undefined) td.routines.monthly = String(a.monthly).trim();
-          todosChanged = true; results.push({ ok: true, summary: '루틴 업데이트 완료' });
+          const mode = String(a.mode || 'append').toLowerCase();
+          const mergeLine = (prev, nextVal) => {
+            const cleanNext = String(nextVal == null ? '' : nextVal).trim();
+            if (mode === 'replace') return cleanNext;
+            if (!cleanNext) return prev || '';
+            if (!prev) return cleanNext;
+            const lines = String(prev).split('\n').map((s) => s.trim()).filter(Boolean);
+            cleanNext.split('\n').map((s) => s.trim()).filter(Boolean).forEach((ln) => {
+              if (!lines.includes(ln)) lines.push(ln);
+            });
+            return lines.join('\n');
+          };
+          if (a.daily !== undefined) td.routines.daily = mergeLine(td.routines.daily, a.daily);
+          if (a.weekly !== undefined) td.routines.weekly = mergeLine(td.routines.weekly, a.weekly);
+          if (a.monthly !== undefined) td.routines.monthly = mergeLine(td.routines.monthly, a.monthly);
+          todosChanged = true;
+          results.push({ ok: true, summary: `루틴 ${mode === 'replace' ? '교체' : '추가'} 완료` });
         } else if (act === 'dday_add') {
           const dd = await ensureDday();
           const title = String(a.title || '').trim();
@@ -1731,17 +2108,33 @@
     return results;
   }
 
-  function buildSystemPrompt(isFri, channelName, concise) {
+  function buildSystemPrompt(isFri, channelName, concise, route) {
+    const cachedGeo = geo.getCached();
+    const nowInfo = formatNowInfo(cachedGeo ? cachedGeo.timeZone : undefined);
+    const utcNow = new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    const locLine = cachedGeo && cachedGeo.place ? ` | 위치: ${cachedGeo.place}` : '';
     const persona = isFri
       ? '너는 F.R.I.D.A.Y.라는 개인 HUD AI 비서다. 한국어로 간결하고 명확하며 차분하게 답하라.'
       : '너는 J.A.R.V.I.S.라는 개인 HUD AI 비서다. 한국어로 간결하고 똑똑하며 정중하게 답하라.';
     const styleNote = concise ? '\n[자막/음성 출력 중] 1~3문장으로 핵심만 짧고 자연스럽게 답하고, 마크다운 기호는 최소화하라.' : '';
-    return persona + styleNote + `\n\n[오늘 날짜: ${todayStr()} | 채널: # ${channelName}]\n` +
+    if (route === 'web_search') {
+      return persona + styleNote +
+        `\n\n[현재 시각: ${nowInfo.compact} (${nowInfo.timeZone}) / ${utcNow}${locLine}]\n` +
+        '- Google 검색 결과를 바탕으로 최신 사실을 정확하고 간결하게 답하라. 불확실한 수치는 단정하지 말고 기준 시점을 함께 밝혀라.';
+    }
+    return persona + styleNote +
+      `\n\n[현재 시각: ${nowInfo.compact} (${nowInfo.timeZone}) / ${utcNow}${locLine} | 채널: # ${channelName}]\n` +
       '- 대화 중 [파일: ...]로 이미 전달된 파일은 변경되지 않으면 재전송되지 않는다. 이전 맥락을 유지하라.\n' +
       '- 사용자가 사진을 보내면 정확히 분석해 답하고, 요청 시 데이터 작업으로 반영하라.\n' +
       '- secret/(메모장2)는 보안상 접근 불가하다.\n' +
       '- 할 일/루틴/D-Day/시청기록/메모(.txt)/HTML(sandboxes/*.html)/타이머 추가·수정·삭제 요청 시에만 맨 끝에 ```jarvis_actions JSON 배열 코드블록을 출력하라.\n' +
-      '지원 action: todo_add, todo_update, todo_delete, routine_set, dday_add, dday_update, dday_delete, watchlist_add, watchlist_update, watchlist_delete, memo_write(filename,mode:replace|append,content), memo_delete, html_write(filename,content), html_patch(filename,find,replace), html_delete, timer_start(seconds).';
+      '- [일정 JSON 스키마 정확히 준수]:\n' +
+      '  * todo_add: {"action":"todo_add","text":"내용","date":"YYYY-MM-DD","type":"once|daily|weekly|monthly","done":false}\n' +
+      '    - 매일/매주/매월 반복 일정은 반드시 routine_set이 아니라 todo_add의 type을 "daily"|"weekly"|"monthly"로 지정하라. date는 시작일(미지정 시 오늘).\n' +
+      '  * todo_update: {"action":"todo_update","id":"또는 matchText","matchText":"기존내용","text":"새내용","date":"YYYY-MM-DD","type":"once|daily|weekly|monthly","done":true|false}\n' +
+      '  * todo_delete: {"action":"todo_delete","id":"또는 matchText","matchText":"기존내용"}\n' +
+      '  * routine_set(텍스트 메모형 루틴): {"action":"routine_set","mode":"append|replace","daily":"...","weekly":"...","monthly":"..."} (항목 추가 시 항상 mode:"append")\n' +
+      '  * dday_add/update/delete, watchlist_add/update/delete, memo_write(filename,mode:"replace"|"append",content), memo_delete, html_write(filename,content), html_patch(filename,find,replace), html_delete, timer_start(seconds).';
   }
 
   function buildGeminiContents(windowMsgs) {
@@ -1773,6 +2166,35 @@
     });
     while (raw.length && raw[0].role !== 'user') raw.shift();
     return raw;
+  }
+
+  async function callGeminiGenerate(model, apiKey, sysPrompt, contents, useSearch) {
+    const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
+    const body = {
+      systemInstruction: { parts: [{ text: sysPrompt }] },
+      contents
+    };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      cache: 'no-store',
+      body: JSON.stringify(body)
+    });
+    const rawText = await res.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch (_) {}
+    if (!res.ok) {
+      const detail = (data && data.error && data.error.message) || rawText.slice(0, 140) || `HTTP ${res.status}`;
+      const err = new Error(`HTTP ${res.status} (${model}) | URL: ${res.url || url} | ${detail}`);
+      err.status = res.status;
+      err.detail = detail;
+      throw err;
+    }
+    return data;
   }
 
   const ai = {
@@ -1814,14 +2236,11 @@
       document.getElementById('jg-lightbox-img').src = src;
       document.getElementById('jg-lightbox').classList.add('open');
     },
-    async previewHtmlPath(path, name) {
+    async previewHtmlPath(path, name, pureFull = false) {
       ensureGlobalUi();
       const f = await gh.getFile(path);
       if (!f) return ui.toast('HTML 파일을 찾을 수 없습니다.', 'error');
-      lastPreviewCode = f.content || '';
-      document.getElementById('jg-hp-title').textContent = '👁 ' + (name || f.name);
-      document.getElementById('jg-hp-frame').srcdoc = lastPreviewCode;
-      document.getElementById('jg-hp-modal').classList.add('open');
+      ui.openFullscreenHtml(f.content || '', name || f.name, pureFull);
     },
     pickImages() { ensureGlobalUi(); document.getElementById('jg-file-input').click(); },
     async addImages(fileList) {
@@ -1859,7 +2278,13 @@
         aiCfgSha = res.sha || null;
         if (res.data && typeof res.data === 'object') {
           const repoKey = cleanToken(decodeKeyFromRepo(res.data));
-          setAiCfgLocal({ key: repoKey, model: cleanModel(res.data.model), autoTts: res.data.autoTts !== false, includeCtx: res.data.includeCtx !== false });
+          setAiCfgLocal({
+            key: repoKey,
+            model: cleanModel(res.data.model, DEFAULT_MODEL),
+            htmlModel: cleanModel(res.data.htmlModel, DEFAULT_HTML_MODEL),
+            autoTts: res.data.autoTts !== false,
+            includeCtx: res.data.includeCtx !== false
+          });
           aiCfgSyncedRepo = Boolean(repoKey) && !res.fromCache;
         } else aiCfgSyncedRepo = false;
       } catch (_) { aiCfgSyncedRepo = false; }
@@ -1870,7 +2295,15 @@
       const next = setAiCfgLocal(partial);
       if (!navigator.onLine && !auth.isGuest()) { ui.toast('오프라인이라 로컬에만 임시 저장됨', 'warn'); return false; }
       try {
-        const payload = { version: 1, keyEnc: next.key ? encodeKeyForRepo(next.key) : '', model: cleanModel(next.model), autoTts: next.autoTts !== false, includeCtx: next.includeCtx !== false, updatedAt: Date.now() };
+        const payload = {
+          version: 1,
+          keyEnc: next.key ? encodeKeyForRepo(next.key) : '',
+          model: cleanModel(next.model, DEFAULT_MODEL),
+          htmlModel: cleanModel(next.htmlModel, DEFAULT_HTML_MODEL),
+          autoTts: next.autoTts !== false,
+          includeCtx: next.includeCtx !== false,
+          updatedAt: Date.now()
+        };
         const saved = await gh.putJson(AI_CFG_PATH, payload, 'Jarvis: AI 설정 저장', aiCfgSha);
         aiCfgSha = saved.sha; aiCfgSyncedRepo = !auth.isGuest();
         emit('ai-cfg', next);
@@ -1997,7 +2430,6 @@
     },
     async send(overrideText, opts = {}) {
       const cfg = getAiCfg();
-      const apiKey = cleanToken(cfg.key);
       const rawText = String(overrideText == null ? '' : overrideText).trim();
       const attached = pendingImages.slice();
       const text = rawText || (attached.length ? '이 사진을 분석하고 필요한 내용이 있으면 알려줘.' : '');
@@ -2007,7 +2439,59 @@
       const showSub = opts.showSub !== false;
       const voiceMode = opts.voiceMode || settings.get().theme;
       voiceModeNow = voiceMode;
+      const route = classifyRequest(text, attached.length > 0);
+      const targetCh = getActiveChannel();
 
+      const finishDirectReply = async (replyText, tag, isErr = false) => {
+        targetCh.messages.push({ id: 'm_' + Date.now(), role: 'user', text, deltaNote: tag, ts: Date.now() });
+        targetCh.messages.push({ id: 'm_' + (Date.now() + 1), role: 'model', error: isErr, text: replyText, ts: Date.now() });
+        targetCh.updatedAt = Date.now();
+        aiBusy = false;
+        await ai.persistChat();
+        emit('chat-updated', {});
+        const speakText = isErr ? replyText : replyText;
+        if (fromVoice && voiceDialogActive) {
+          micPausedForTts = true;
+          speakWithSubtitles(speakText, voiceMode, () => { micPausedForTts = false; scheduleNextListen(300); }, true);
+        } else if (!isErr && cfg.autoTts !== false) {
+          speakWithSubtitles(speakText, voiceMode, () => { if (showSub) setSubtitle('idle', cleanForTts(replyText)); }, showSub);
+        } else if (showSub) {
+          setSubtitle('idle', cleanForTts(replyText));
+        } else {
+          setVoiceState('idle', voiceMode, '');
+        }
+      };
+
+      /* ---- 1) GPS 현재 시간 (토큰 0 / 오프라인 OK) ---- */
+      if (route === 'local_time') {
+        aiBusy = true;
+        if (showSub) setSubtitle('think', '현재 위치/시간 확인 중...', '나: ' + text);
+        const loc = await geo.getCoords(false);
+        const info = formatNowInfo(loc.ok ? loc.timeZone : undefined);
+        const locLabel = loc.ok ? `${loc.place} 기준` : '기기 기준';
+        await finishDirectReply(`${locLabel} ${info.fullText}입니다.`, 'GPS 시간');
+        return;
+      }
+
+      /* ---- 2) GPS 날씨 (Open-Meteo 직접 호출 / Gemini 토큰 0) ---- */
+      if (route === 'gps_weather') {
+        if (!navigator.onLine) {
+          if (showSub) setSubtitle('idle', '오프라인 상태라 날씨를 불러올 수 없습니다.');
+          return ui.toast('오프라인 상태입니다.', 'error');
+        }
+        aiBusy = true;
+        if (showSub) setSubtitle('think', 'GPS 위치와 날씨 확인 중...', '나: ' + text);
+        const w = await weather.getCurrent(false);
+        if (w.ok) {
+          await finishDirectReply(weather.formatReply(w, text), `GPS 날씨 · ${w.place}`);
+          return;
+        }
+        await finishDirectReply(w.error, 'GPS 날씨 오류', true);
+        return;
+      }
+
+      /* ---- 3) Gemini API 호출 (일반 / HTML 상위모델 / 웹 검색 그라운딩) ---- */
+      const apiKey = cleanToken(cfg.key);
       if (!apiKey) {
         if (showSub) setSubtitle('idle', 'API 키가 없습니다. 메인 [⚙ 설정]에서 키를 등록해 주세요.', '', false);
         if (fromVoice) {
@@ -2021,14 +2505,20 @@
         return ui.toast('오프라인 상태에서는 AI를 쓸 수 없습니다.', 'error');
       }
 
-      const targetCh = getActiveChannel();
       pendingImages = [];
       lastShownThumbs = attached.map((im) => ({ thumbUrl: im.thumbUrl, fullUrl: im.fullUrl }));
       lastHtmlAction = null;
       emit('images-changed', { count: 0 });
       aiBusy = true;
-      if (showSub) setSubtitle('think', '생각 중입니다...', '나: ' + text);
-      else setVoiceState('think', voiceMode, '생각 중...');
+
+      const baseModel = cleanModel(cfg.model, DEFAULT_MODEL);
+      const htmlModel = cleanModel(cfg.htmlModel, DEFAULT_HTML_MODEL);
+      let activeModel = (route === 'html' && /lite/i.test(baseModel)) ? htmlModel : baseModel;
+      let useSearch = route === 'web_search';
+
+      const statusLabel = useSearch ? '웹 검색 중...' : (route === 'html' ? `HTML 작성 중 (${activeModel})...` : '생각 중입니다...');
+      if (showSub) setSubtitle('think', statusLabel, '나: ' + text);
+      else setVoiceState('think', voiceMode, statusLabel);
 
       const validBefore = targetCh.messages.filter((m) => !m.error);
       const windowBefore = validBefore.slice(-(MAX_API_MSGS - 1));
@@ -2038,20 +2528,21 @@
         : '';
 
       let delta = { ctxBlock: '', sentMap: {}, deletedKeys: [], deltaNote: '' };
-      if (cfg.includeCtx !== false) {
+      if (route !== 'web_search' && cfg.includeCtx !== false) {
         try { delta = await buildDeltaContext(windowBefore, prevActionNote); }
         catch (_) { delta.deltaNote = '컨텍스트 오류'; }
-      } else if (prevActionNote) {
+      } else if (route !== 'web_search' && prevActionNote) {
         delta.ctxBlock = `[직전 턴 작업 실행 결과]\n${prevActionNote}`;
       }
 
+      const routeTag = useSearch ? '웹 검색' : (activeModel !== baseModel ? `HTML · ${activeModel}` : '');
       const msgId = 'm_' + Date.now();
       if (attached.length) sessionImageMap[msgId] = attached.map((im) => ({ mimeType: im.mimeType, data: im.sendData, fullUrl: im.fullUrl }));
       const imgTag = attached.length ? `사진 ${attached.length}장` : '';
       targetCh.messages.push({
         id: msgId, role: 'user', text, images: attached.map((im) => im.thumbUrl),
         ctxBlock: delta.ctxBlock, sentMap: delta.sentMap, deletedKeys: delta.deletedKeys,
-        deltaNote: [imgTag, delta.deltaNote].filter(Boolean).join(' · '), ts: Date.now()
+        deltaNote: [routeTag, imgTag, delta.deltaNote].filter(Boolean).join(' · '), ts: Date.now()
       });
       targetCh.updatedAt = Date.now();
       emit('chat-updated', {});
@@ -2059,37 +2550,41 @@
       let replyForSpeech = '', replyError = false;
       try {
         const isFri = voiceMode === 'friday';
-        const windowNow = targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
-        const model = cleanModel(cfg.model);
-        const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          cache: 'no-store',
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name, showSub || fromVoice) }] },
-            contents: buildGeminiContents(windowNow)
-          })
-        });
-        const rawText = await res.text();
-        let data = null;
-        try { data = JSON.parse(rawText); } catch (_) {}
-        if (!res.ok) {
-          const detail = (data && data.error && data.error.message) || rawText.slice(0, 140) || `HTTP ${res.status}`;
-          throw new Error(`HTTP ${res.status} (${model}) | URL: ${res.url || url} | ${detail}`);
+        const windowNow = route === 'web_search'
+          ? targetCh.messages.filter((m) => !m.error).slice(-6)
+          : targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
+        const sysPrompt = buildSystemPrompt(isFri, targetCh.name, showSub || fromVoice, route);
+        const contents = buildGeminiContents(windowNow);
+
+        let data;
+        try {
+          data = await callGeminiGenerate(activeModel, apiKey, sysPrompt, contents, useSearch);
+        } catch (firstErr) {
+          if (useSearch && (firstErr.status === 400 || firstErr.status === 404)) {
+            useSearch = false;
+            ui.toast('이 모델/계정에서 검색 도구가 제한되어 기본 모드로 답합니다.', 'warn', 3200);
+            data = await callGeminiGenerate(activeModel, apiKey, sysPrompt, contents, false);
+          } else if (activeModel !== baseModel && (firstErr.status === 404 || firstErr.status === 400 || firstErr.status === 429)) {
+            ui.toast(`${activeModel} 사용 불가 → ${baseModel}로 자동 전환합니다.`, 'warn', 3200);
+            activeModel = baseModel;
+            data = await callGeminiGenerate(activeModel, apiKey, sysPrompt, contents, false);
+          } else {
+            throw firstErr;
+          }
         }
-        const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+
+        const cand = data && data.candidates && data.candidates[0];
+        const parts = cand && cand.content && cand.content.parts;
         const rawReply = Array.isArray(parts) ? parts.filter((p) => p && !p.thought && p.text).map((p) => p.text).join('\n').trim() : '';
         if (!rawReply) throw new Error('응답이 비어 있습니다.');
 
         const actionResults = [];
-        let match; const re = new RegExp(ACTION_RE.source, 'gi');
-        while ((match = re.exec(rawReply)) !== null) {
-          try { actionResults.push(...await executeAiActions(JSON.parse(match[1].trim()))); }
-          catch (parseErr) { actionResults.push({ ok: false, summary: '작업 JSON 오류: ' + parseErr.message }); }
+        if (route !== 'web_search') {
+          let match; const re = new RegExp(ACTION_RE.source, 'gi');
+          while ((match = re.exec(rawReply)) !== null) {
+            try { actionResults.push(...await executeAiActions(JSON.parse(match[1].trim()))); }
+            catch (parseErr) { actionResults.push({ ok: false, summary: '작업 JSON 오류: ' + parseErr.message }); }
+          }
         }
         const cleanReply = rawReply.replace(new RegExp(ACTION_RE.source, 'gi'), '').trim() ||
           (actionResults.length ? '요청하신 작업을 처리했습니다.' : rawReply);
@@ -2124,14 +2619,14 @@
   };
 
   /* =========================================================
-   * 9. 자동 부트 (테마 즉시 적용 + 전자음 + 글로벌 AI UI + PWA)
+   * 10. 자동 부트 (테마 즉시 적용 + 전자음 + 글로벌 AI UI + PWA)
    * ========================================================= */
   applyThemeToDocument(settings.get().theme);
   aiChatStore = readLocalChat();
 
   document.addEventListener('click', (e) => {
     const target = e.target && e.target.closest
-      ? e.target.closest('button, .btn, .hud-btn, .hub-node, .dock-btn, .m-tab, .t-tab, .jg-ico-btn')
+      ? e.target.closest('button, .btn, .hud-btn, .hub-node, .dock-btn, .m-tab, .t-tab, .jg-ico-btn, .jg-hp-pill')
       : null;
     if (target && !target.disabled) sfx.click();
   }, true);
@@ -2139,10 +2634,10 @@
   document.addEventListener('keydown', (e) => {
     if (keyCaptureFlag || !auth.get()) return;
     if (e.key === 'Escape') {
-      const lb = document.getElementById('jg-lightbox');
       const hp = document.getElementById('jg-hp-modal');
+      if (hp && hp.classList.contains('open')) { closeFullscreenHtml(); return; }
+      const lb = document.getElementById('jg-lightbox');
       if (lb && lb.classList.contains('open')) { lb.classList.remove('open'); return; }
-      if (hp && hp.classList.contains('open')) { hp.classList.remove('open'); return; }
       if (voiceDialogActive) { ai.stopVoice(); ai.closeSubtitleBar(); return; }
     }
     const tag = document.activeElement ? document.activeElement.tagName : '';
@@ -2185,6 +2680,8 @@
     createHistory,
     guard,
     ui,
+    geo,
+    weather,
     ai
   });
 })(window);
