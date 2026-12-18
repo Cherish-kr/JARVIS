@@ -3,7 +3,8 @@
  * 위치: 레포 최상단 /common.js
  * 포함: 인증/로컬모드, GitHub CRUD+오프라인캐시+SHA충돌방지, 프라이데이 전면 UI,
  *       전 페이지 공통 AI 음성 오브·심플 자막 바(옆 사진 표시)·델타전송·멀티채널·HTML수정,
- *       구글 TTS 우선 선택 및 자비스(남성)/프라이데이(여성) 톤 분리
+ *       구글 TTS 우선 선택 및 자비스(남성)/프라이데이(여성) 톤 분리,
+ *       Gemini API x-goog-api-key 헤더 인증 및 상세 오류 출력
  * 주의: 맨 앞/뒤에 <script> 태그 없이 순수 JS만 저장할 것
  */
 (function (global) {
@@ -26,6 +27,7 @@
   const AI_CHAT_KEY = 'jarvis_ai_chat_v3';
   const AI_CHAT_LEGACY_KEY = 'jarvis_ai_chat_v2';
   const AI_CHAT_PATH = 'ai_chat.json';
+  const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
   const MAX_API_MSGS = 30;
   const MAX_STORED_MSGS_PER_CH = 30;
   const MAX_FILE_CHARS = 42000;
@@ -57,6 +59,10 @@
 
   function cleanToken(token) {
     return String(token || '').replace(/\s+/g, '');
+  }
+
+  function cleanModel(model) {
+    return String(model || DEFAULT_MODEL).trim().replace(/^models\//, '').replace(/\s+/g, '') || DEFAULT_MODEL;
   }
 
   function safeJsonParse(raw, fallback) {
@@ -160,97 +166,28 @@
         '  --amber: #fbbf24; --green: #34d399;',
         '  --text: #eceef2; --dim: #9aa2b1; --text-dim: #9aa2b1;',
         '}',
-        'html[data-theme="friday"] body {',
-        '  background: #18191d !important;',
-        '  background-image: none !important;',
-        '  color: #eceef2 !important;',
-        '}',
+        'html[data-theme="friday"] body { background: #18191d !important; background-image: none !important; color: #eceef2 !important; }',
         'html[data-theme="friday"] body::after { display: none !important; }',
         'html[data-theme="friday"] ::-webkit-scrollbar-track { background: #18191d !important; }',
         'html[data-theme="friday"] ::-webkit-scrollbar-thumb { background: #3b3f4c !important; border-radius: 99px !important; }',
-        'html[data-theme="friday"] .topbar {',
-        '  background: #1d1f25 !important;',
-        '  border-bottom: 1px solid #2e323c !important;',
-        '  box-shadow: none !important;',
-        '  backdrop-filter: none !important;',
-        '}',
-        'html[data-theme="friday"] .page-title, html[data-theme="friday"] .brand, html[data-theme="friday"] .p-title, html[data-theme="friday"] .card-title {',
-        '  text-shadow: none !important;',
-        '  letter-spacing: 0.3px !important;',
-        '}',
-        'html[data-theme="friday"] .hud-card, html[data-theme="friday"] .panel {',
-        '  background: #212329 !important;',
-        '  border: 1px solid #2f333d !important;',
-        '  border-radius: 8px !important;',
-        '  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24) !important;',
-        '  backdrop-filter: none !important;',
-        '}',
-        'html[data-theme="friday"] .hud-card::before, html[data-theme="friday"] .hud-card::after,',
-        'html[data-theme="friday"] .panel::before, html[data-theme="friday"] .panel::after { display: none !important; }',
-        'html[data-theme="friday"] .hud-btn, html[data-theme="friday"] .btn {',
-        '  background: #2a2d36 !important;',
-        '  border: 1px solid #3a3f4b !important;',
-        '  border-radius: 6px !important;',
-        '  color: #e5e8ee !important;',
-        '  box-shadow: none !important;',
-        '}',
-        'html[data-theme="friday"] .hud-btn:hover:not(:disabled), html[data-theme="friday"] .btn:hover:not(:disabled) {',
-        '  background: #343844 !important;',
-        '  border-color: #f59e0b !important;',
-        '  color: #ffffff !important;',
-        '  transform: none !important;',
-        '  box-shadow: none !important;',
-        '}',
-        'html[data-theme="friday"] .hud-btn.primary, html[data-theme="friday"] .btn.primary {',
-        '  background: #d97706 !important;',
-        '  border-color: #f59e0b !important;',
-        '  color: #14110c !important;',
-        '  font-weight: 700 !important;',
-        '}',
-        'html[data-theme="friday"] .hud-btn.primary:hover:not(:disabled), html[data-theme="friday"] .btn.primary:hover:not(:disabled) {',
-        '  background: #f59e0b !important;',
-        '  color: #110e09 !important;',
-        '}',
-        'html[data-theme="friday"] .hud-btn.danger, html[data-theme="friday"] .btn.danger {',
-        '  background: rgba(248, 113, 113, 0.12) !important;',
-        '  border-color: rgba(248, 113, 113, 0.35) !important;',
-        '  color: #fca5a5 !important;',
-        '}',
-        'html[data-theme="friday"] .hud-btn.unsaved, html[data-theme="friday"] .btn.unsaved {',
-        '  background: rgba(251, 191, 36, 0.18) !important;',
-        '  border-color: #fbbf24 !important;',
-        '  color: #fde68a !important;',
-        '}',
-        'html[data-theme="friday"] .hud-input, html[data-theme="friday"] .hud-select,',
-        'html[data-theme="friday"] .field, html[data-theme="friday"] .sel {',
-        '  background: #16181d !important;',
-        '  border: 1px solid #323642 !important;',
-        '  border-radius: 6px !important;',
-        '  color: #eceef2 !important;',
-        '}',
-        'html[data-theme="friday"] .hud-input:focus, html[data-theme="friday"] .field:focus {',
-        '  border-color: #f59e0b !important;',
-        '  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;',
-        '}',
-        'html[data-theme="friday"] .pane-box, html[data-theme="friday"] .editor-pane {',
-        '  background: #16181d !important; border-color: #2f333d !important; border-radius: 7px !important;',
-        '}',
+        'html[data-theme="friday"] .topbar { background: #1d1f25 !important; border-bottom: 1px solid #2e323c !important; box-shadow: none !important; backdrop-filter: none !important; }',
+        'html[data-theme="friday"] .page-title, html[data-theme="friday"] .brand, html[data-theme="friday"] .p-title, html[data-theme="friday"] .card-title { text-shadow: none !important; letter-spacing: 0.3px !important; }',
+        'html[data-theme="friday"] .hud-card, html[data-theme="friday"] .panel { background: #212329 !important; border: 1px solid #2f333d !important; border-radius: 8px !important; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24) !important; backdrop-filter: none !important; }',
+        'html[data-theme="friday"] .hud-card::before, html[data-theme="friday"] .hud-card::after, html[data-theme="friday"] .panel::before, html[data-theme="friday"] .panel::after { display: none !important; }',
+        'html[data-theme="friday"] .hud-btn, html[data-theme="friday"] .btn { background: #2a2d36 !important; border: 1px solid #3a3f4b !important; border-radius: 6px !important; color: #e5e8ee !important; box-shadow: none !important; }',
+        'html[data-theme="friday"] .hud-btn:hover:not(:disabled), html[data-theme="friday"] .btn:hover:not(:disabled) { background: #343844 !important; border-color: #f59e0b !important; color: #ffffff !important; transform: none !important; box-shadow: none !important; }',
+        'html[data-theme="friday"] .hud-btn.primary, html[data-theme="friday"] .btn.primary { background: #d97706 !important; border-color: #f59e0b !important; color: #14110c !important; font-weight: 700 !important; }',
+        'html[data-theme="friday"] .hud-btn.primary:hover:not(:disabled), html[data-theme="friday"] .btn.primary:hover:not(:disabled) { background: #f59e0b !important; color: #110e09 !important; }',
+        'html[data-theme="friday"] .hud-btn.danger, html[data-theme="friday"] .btn.danger { background: rgba(248, 113, 113, 0.12) !important; border-color: rgba(248, 113, 113, 0.35) !important; color: #fca5a5 !important; }',
+        'html[data-theme="friday"] .hud-btn.unsaved, html[data-theme="friday"] .btn.unsaved { background: rgba(251, 191, 36, 0.18) !important; border-color: #fbbf24 !important; color: #fde68a !important; }',
+        'html[data-theme="friday"] .hud-input, html[data-theme="friday"] .hud-select, html[data-theme="friday"] .field, html[data-theme="friday"] .sel { background: #16181d !important; border: 1px solid #323642 !important; border-radius: 6px !important; color: #eceef2 !important; }',
+        'html[data-theme="friday"] .hud-input:focus, html[data-theme="friday"] .field:focus { border-color: #f59e0b !important; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important; }',
+        'html[data-theme="friday"] .pane-box, html[data-theme="friday"] .editor-pane { background: #16181d !important; border-color: #2f333d !important; border-radius: 7px !important; }',
         'html[data-theme="friday"] .pane-label { background: #1c1e24 !important; border-bottom-color: #2f333d !important; }',
-        'html[data-theme="friday"] .cal-cell, html[data-theme="friday"] .todo-item, html[data-theme="friday"] .memo-item,',
-        'html[data-theme="friday"] .file-item, html[data-theme="friday"] .doc-item, html[data-theme="friday"] .wl-row,',
-        'html[data-theme="friday"] .routine-card, html[data-theme="friday"] .r-mini, html[data-theme="friday"] .w-box {',
-        '  background: #1b1d23 !important; border-color: #2e323c !important; border-radius: 6px !important;',
-        '}',
-        'html[data-theme="friday"] .cal-cell.today, html[data-theme="friday"] .memo-item.active,',
-        'html[data-theme="friday"] .file-item.active, html[data-theme="friday"] .doc-item.active {',
-        '  border-color: #f59e0b !important; background: rgba(245, 158, 11, 0.12) !important; box-shadow: none !important;',
-        '}',
-        'html[data-theme="friday"] .tab-btn.active, html[data-theme="friday"] .view-btn.active, html[data-theme="friday"] .t-tab.active {',
-        '  background: rgba(245, 158, 11, 0.18) !important; border-color: #f59e0b !important; color: #fde68a !important;',
-        '}',
-        'html[data-theme="friday"] .memo-link-btn {',
-        '  background: rgba(245, 158, 11, 0.14) !important; border-color: #f59e0b !important; color: #fde68a !important;',
-        '}'
+        'html[data-theme="friday"] .cal-cell, html[data-theme="friday"] .todo-item, html[data-theme="friday"] .memo-item, html[data-theme="friday"] .file-item, html[data-theme="friday"] .doc-item, html[data-theme="friday"] .wl-row, html[data-theme="friday"] .routine-card, html[data-theme="friday"] .r-mini, html[data-theme="friday"] .w-box { background: #1b1d23 !important; border-color: #2e323c !important; border-radius: 6px !important; }',
+        'html[data-theme="friday"] .cal-cell.today, html[data-theme="friday"] .memo-item.active, html[data-theme="friday"] .file-item.active, html[data-theme="friday"] .doc-item.active { border-color: #f59e0b !important; background: rgba(245, 158, 11, 0.12) !important; box-shadow: none !important; }',
+        'html[data-theme="friday"] .tab-btn.active, html[data-theme="friday"] .view-btn.active, html[data-theme="friday"] .t-tab.active { background: rgba(245, 158, 11, 0.18) !important; border-color: #f59e0b !important; color: #fde68a !important; }',
+        'html[data-theme="friday"] .memo-link-btn { background: rgba(245, 158, 11, 0.14) !important; border-color: #f59e0b !important; color: #fde68a !important; }'
       ].join('\n');
       (document.head || document.documentElement).appendChild(style);
     }
@@ -265,20 +202,10 @@
         '@keyframes jgSpin { to { transform: rotate(360deg); } }',
         '@keyframes jgWave { 0%,100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }',
         '@keyframes jgBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }',
-        '#jarvis-global-orb {',
-        '  position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2400;',
-        '  width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid var(--cyan, #00f0ff);',
-        '  background: rgba(3, 18, 26, 0.94); color: var(--cyan, #00f0ff); cursor: pointer;',
-        '  display: none; align-items: center; justify-content: center; font-size: 20px;',
-        '  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 14px var(--cyan-dim, rgba(0,240,255,0.3));',
-        '  transition: transform 0.16s, border-color 0.2s, background 0.2s;',
-        '}',
+        '#jarvis-global-orb { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2400; width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid var(--cyan, #00f0ff); background: rgba(3, 18, 26, 0.94); color: var(--cyan, #00f0ff); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 14px var(--cyan-dim, rgba(0,240,255,0.3)); transition: transform 0.16s, border-color 0.2s, background 0.2s; }',
         '#jarvis-global-orb.show { display: inline-flex; }',
         '#jarvis-global-orb:hover { transform: scale(1.06); }',
-        'html[data-theme="friday"] #jarvis-global-orb {',
-        '  border-radius: 14px; background: #212329; border-color: #f59e0b; color: #f59e0b;',
-        '  box-shadow: 0 6px 20px rgba(0,0,0,0.45);',
-        '}',
+        'html[data-theme="friday"] #jarvis-global-orb { border-radius: 14px; background: #212329; border-color: #f59e0b; color: #f59e0b; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }',
         '#jarvis-global-orb[data-vstate="listen"] { border-color: #ff3b5c; color: #ff8aa0; animation: jgPulseRed 1.2s infinite; }',
         'html[data-theme="friday"] #jarvis-global-orb[data-vstate="listen"] { border-color: #fbbf24; color: #fde68a; animation: jgPulseAmber 1.2s infinite; }',
         '#jarvis-global-orb[data-vstate="user-speak"] { border-color: #ffffff; background: rgba(0,240,255,0.28); color: #fff; animation: jgBreathe 0.45s infinite; }',
@@ -288,24 +215,11 @@
         'html[data-theme="friday"] #jarvis-global-orb[data-vstate="ai-speak"] { border-color: #fbbf24; color: #fbbf24; }',
         '#jarvis-global-orb .jg-orb-ico { display: inline-flex; align-items: center; justify-content: center; }',
         '#jarvis-global-orb[data-vstate="think"] .jg-orb-ico { animation: jgSpin 2.2s linear infinite reverse; }',
-        '/* 심플 하단 자막 바 (화면 안 가림 + 옆 사진 표시) */',
-        '#jarvis-global-sub {',
-        '  position: fixed; left: 50%; transform: translateX(-50%);',
-        '  bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2500;',
-        '  width: min(700px, calc(100vw - 20px)); padding: 9px 12px;',
-        '  border-radius: 14px; background: rgba(2, 12, 18, 0.94);',
-        '  border: 1.5px solid var(--cyan, #00f0ff); backdrop-filter: blur(14px);',
-        '  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 18px var(--cyan-dim, rgba(0,240,255,0.25));',
-        '  display: none; flex-direction: column; gap: 7px;',
-        '  font-family: system-ui, -apple-system, sans-serif; color: #defcff;',
-        '}',
+        '#jarvis-global-sub { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2500; width: min(700px, calc(100vw - 20px)); padding: 9px 12px; border-radius: 14px; background: rgba(2, 12, 18, 0.94); border: 1.5px solid var(--cyan, #00f0ff); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 18px var(--cyan-dim, rgba(0,240,255,0.25)); display: none; flex-direction: column; gap: 7px; font-family: system-ui, -apple-system, sans-serif; color: #defcff; }',
         '#jarvis-global-sub.show { display: flex; }',
         'body.jg-has-dock #jarvis-global-sub { bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px)); }',
         'body.jg-has-dock #jarvis-global-orb { bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px)); }',
-        'html[data-theme="friday"] #jarvis-global-sub {',
-        '  background: rgba(28, 30, 36, 0.97); border: 1px solid #3c404c; border-radius: 10px;',
-        '  box-shadow: 0 12px 32px rgba(0,0,0,0.55); color: #eceef2; backdrop-filter: blur(10px);',
-        '}',
+        'html[data-theme="friday"] #jarvis-global-sub { background: rgba(28, 30, 36, 0.97); border: 1px solid #3c404c; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); color: #eceef2; backdrop-filter: blur(10px); }',
         '#jarvis-global-sub[data-vstate="listen"] { border-color: #ff3b5c; }',
         'html[data-theme="friday"] #jarvis-global-sub[data-vstate="listen"] { border-color: #fbbf24; }',
         '#jarvis-global-sub[data-vstate="user-speak"] { border-color: #ffffff; }',
@@ -334,11 +248,7 @@
         '.jg-sub-text { font-size: 14.5px; font-weight: 600; color: #fff; line-height: 1.42; max-height: 78px; overflow-y: auto; word-break: break-word; }',
         '.jg-sub-prev { font-size: 11px; color: var(--dim, #6cb4c0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
         '.jg-sub-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: nowrap; }',
-        '.jg-ico-btn {',
-        '  width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--cyan-dim, rgba(0,240,255,0.28));',
-        '  background: var(--cyan-soft, rgba(0,240,255,0.08)); color: var(--text, #defcff);',
-        '  font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;',
-        '}',
+        '.jg-ico-btn { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--cyan-dim, rgba(0,240,255,0.28)); background: var(--cyan-soft, rgba(0,240,255,0.08)); color: var(--text, #defcff); font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }',
         '.jg-ico-btn:hover { border-color: var(--cyan, #00f0ff); background: rgba(0,240,255,0.18); }',
         'html[data-theme="friday"] .jg-ico-btn { background: #2a2d36; border-color: #3a3f4b; color: #e5e8ee; }',
         'html[data-theme="friday"] .jg-ico-btn:hover { border-color: #f59e0b; }',
@@ -349,23 +259,14 @@
         '.jg-sub-input { flex: 1; background: rgba(0,0,0,0.45); border: 1px solid var(--cyan-dim, rgba(0,240,255,0.28)); border-radius: 7px; color: #fff; padding: 6px 10px; font-size: 13px; outline: none; font-family: inherit; }',
         '.jg-sub-input:focus { border-color: var(--cyan, #00f0ff); }',
         '.jg-sub-html-btn { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--green, #00ff9d); background: rgba(0,255,157,0.14); color: var(--green, #00ff9d); font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 6px; }',
-        '/* 글로벌 이미지 확대 / HTML 미리보기 모달 */',
         '.jg-modal-bg { position: fixed; inset: 0; z-index: 2800; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,0.82); backdrop-filter: blur(5px); }',
         '.jg-modal-bg.open { display: flex; }',
         '.jg-modal-card { background: var(--panel-strong, #04131b); border: 1px solid var(--cyan-dim, rgba(0,240,255,0.35)); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-width: min(94vw, 880px); max-height: 88vh; }',
         '.jg-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--cyan, #00f0ff); font-size: 13px; font-weight: 700; }',
         '#jg-lightbox-img { max-width: 100%; max-height: 76vh; border-radius: 7px; }',
         '#jg-hp-frame { width: min(86vw, 820px); height: min(72vh, 660px); border: 1px solid var(--cyan-dim, rgba(0,240,255,0.3)); border-radius: 7px; background: #fff; }',
-        '@media (max-width: 640px) {',
-        '  .jg-thumb-wrap { width: 44px; height: 44px; }',
-        '  .jg-sub-text { font-size: 13.5px; }',
-        '  .jg-sub-main { gap: 7px; }',
-        '  .jg-ico-btn { width: 28px; height: 28px; font-size: 12px; }',
-        '  #jarvis-global-sub { width: calc(100vw - 14px); padding: 8px 9px; }',
-        '}',
-        '@media (min-width: 821px) {',
-        '  body.jg-has-dock #jarvis-global-orb { bottom: 16px; }',
-        '}'
+        '@media (max-width: 640px) { .jg-thumb-wrap { width: 44px; height: 44px; } .jg-sub-text { font-size: 13.5px; } .jg-sub-main { gap: 7px; } .jg-ico-btn { width: 28px; height: 28px; font-size: 12px; } #jarvis-global-sub { width: calc(100vw - 14px); padding: 8px 9px; } }',
+        '@media (min-width: 821px) { body.jg-has-dock #jarvis-global-orb { bottom: 16px; } }'
       ].join('\n');
       (document.head || document.documentElement).appendChild(uiStyle);
     }
@@ -1052,14 +953,16 @@
 
   function getAiCfg() {
     const p = safeJsonParse(localStorage.getItem(AI_CFG_KEY), {});
-    return Object.assign({ key: '', model: 'gemini-2.5-flash', autoTts: true, includeCtx: true }, p);
+    return Object.assign({ key: '', model: DEFAULT_MODEL, autoTts: true, includeCtx: true }, p);
   }
 
   function setAiCfgLocal(partial) {
-    const next = Object.assign(getAiCfg(), partial || {});
-    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(next)); } catch (_) {}
-    emit('ai-cfg', next);
-    return next;
+    const merged = Object.assign(getAiCfg(), partial || {});
+    if (partial && partial.key !== undefined) merged.key = cleanToken(partial.key);
+    if (partial && partial.model !== undefined) merged.model = cleanModel(partial.model);
+    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(merged)); } catch (_) {}
+    emit('ai-cfg', merged);
+    return merged;
   }
 
   function makeChannel(name) {
@@ -1166,7 +1069,6 @@
     return chunks.map((s) => s.trim()).filter(Boolean);
   }
 
-  /* ---- 글로벌 미니 DOM (플로팅 오브 + 심플 자막 바 + 옆 사진 + 확대/HTML뷰어) ---- */
   function ensureGlobalUi() {
     if (globalDomReady || !document.body) return;
     globalDomReady = true;
@@ -1955,8 +1857,8 @@
         const res = await gh.getJson(AI_CFG_PATH, null);
         aiCfgSha = res.sha || null;
         if (res.data && typeof res.data === 'object') {
-          const repoKey = decodeKeyFromRepo(res.data);
-          setAiCfgLocal({ key: repoKey, model: res.data.model || 'gemini-2.5-flash', autoTts: res.data.autoTts !== false, includeCtx: res.data.includeCtx !== false });
+          const repoKey = cleanToken(decodeKeyFromRepo(res.data));
+          setAiCfgLocal({ key: repoKey, model: cleanModel(res.data.model), autoTts: res.data.autoTts !== false, includeCtx: res.data.includeCtx !== false });
           aiCfgSyncedRepo = Boolean(repoKey) && !res.fromCache;
         } else aiCfgSyncedRepo = false;
       } catch (_) { aiCfgSyncedRepo = false; }
@@ -1967,7 +1869,7 @@
       const next = setAiCfgLocal(partial);
       if (!navigator.onLine && !auth.isGuest()) { ui.toast('오프라인이라 로컬에만 임시 저장됨', 'warn'); return false; }
       try {
-        const payload = { version: 1, keyEnc: next.key ? encodeKeyForRepo(next.key) : '', model: next.model || 'gemini-2.5-flash', autoTts: next.autoTts !== false, includeCtx: next.includeCtx !== false, updatedAt: Date.now() };
+        const payload = { version: 1, keyEnc: next.key ? encodeKeyForRepo(next.key) : '', model: cleanModel(next.model), autoTts: next.autoTts !== false, includeCtx: next.includeCtx !== false, updatedAt: Date.now() };
         const saved = await gh.putJson(AI_CFG_PATH, payload, 'Jarvis: AI 설정 저장', aiCfgSha);
         aiCfgSha = saved.sha; aiCfgSyncedRepo = !auth.isGuest();
         emit('ai-cfg', next);
@@ -1980,11 +1882,19 @@
       emit('ai-cfg', getAiCfg());
     },
     async loadModels(keyOverride) {
-      const key = String(keyOverride || getAiCfg().key || '').trim();
+      const key = cleanToken(keyOverride || getAiCfg().key || '');
       if (!key) throw new Error('먼저 API 키를 입력해 주세요.');
-      const res = await fetch('[https://generativelanguage.googleapis.com/v1beta/models?key=](https://generativelanguage.googleapis.com/v1beta/models?key=)' + encodeURIComponent(key));
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
+      const res = await fetch('[https://generativelanguage.googleapis.com/v1beta/models](https://generativelanguage.googleapis.com/v1beta/models)', {
+        method: 'GET',
+        headers: { 'x-goog-api-key': key }
+      });
+      const rawText = await res.text();
+      let data = null;
+      try { data = JSON.parse(rawText); } catch (_) {}
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) || rawText.slice(0, 120) || `HTTP ${res.status}`;
+        throw new Error(`HTTP ${res.status}: ${msg}`);
+      }
       const models = (data && Array.isArray(data.models) ? data.models : [])
         .filter((m) => m.name && /gemini/i.test(m.name) && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map((m) => m.name.replace(/^models\//, ''));
@@ -2084,6 +1994,7 @@
     },
     async send(overrideText, opts = {}) {
       const cfg = getAiCfg();
+      const apiKey = cleanToken(cfg.key);
       const rawText = String(overrideText == null ? '' : overrideText).trim();
       const attached = pendingImages.slice();
       const text = rawText || (attached.length ? '이 사진을 분석하고 필요한 내용이 있으면 알려줘.' : '');
@@ -2094,7 +2005,7 @@
       const voiceMode = opts.voiceMode || settings.get().theme;
       voiceModeNow = voiceMode;
 
-      if (!cfg.key) {
+      if (!apiKey) {
         if (showSub) setSubtitle('idle', 'API 키가 없습니다. 메인 [⚙ 설정]에서 키를 등록해 주세요.', '', false);
         if (fromVoice) {
           micPausedForTts = true;
@@ -2146,22 +2057,28 @@
       try {
         const isFri = voiceMode === 'friday';
         const windowNow = targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
-        const model = (cfg.model || 'gemini-2.5-flash').trim().replace(/^models\//, '');
-        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
+        const model = cleanModel(cfg.model);
+        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
         const res = await fetch(url, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name, showSub || fromVoice) }] },
             contents: buildGeminiContents(windowNow)
           })
         });
-        const data = await res.json().catch(() => null);
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) {}
         if (!res.ok) {
-          const detail = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-          throw new Error(detail);
+          const detail = (data && data.error && data.error.message) || rawText.slice(0, 140) || `HTTP ${res.status}`;
+          throw new Error(`HTTP ${res.status} (${model}): ${detail}`);
         }
         const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-        const rawReply = Array.isArray(parts) ? parts.map((p) => p.text || '').join('\n').trim() : '';
+        const rawReply = Array.isArray(parts) ? parts.filter((p) => p && !p.thought && p.text).map((p) => p.text).join('\n').trim() : '';
         if (!rawReply) throw new Error('응답이 비어 있습니다.');
 
         const actionResults = [];
