@@ -79,6 +79,7 @@
     @keyframes spinCW { to { transform: rotate(360deg); } }
     @keyframes spinCCW { to { transform: rotate(-360deg); } }
     @keyframes pulseRed { 0%,100% { box-shadow: 0 0 6px var(--red); } 50% { box-shadow: 0 0 18px var(--red); } }
+    @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 
     #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
     .login-box { width: 100%; max-width: 440px; text-align: center; padding: 24px 20px; }
@@ -93,7 +94,8 @@
     #login-error { margin-top: 10px; min-height: 18px; font-family: var(--mono); font-size: 11.5px; color: var(--red); white-space: pre-wrap; word-break: break-word; }
     #login-error.info { color: var(--cyan); }
 
-    #app-view { display: none; padding-bottom: 84px; }
+    #app-view { display: none; padding-bottom: 88px; }
+    body.voice-dialog-on #app-view { padding-bottom: 170px; }
     .day-ruler {
       display: flex; align-items: center; justify-content: space-between; gap: 2px;
       padding: 3px 12px; background: rgba(1, 9, 13, 0.96); border-bottom: 1px solid var(--cyan-dim);
@@ -228,9 +230,11 @@
     html[data-theme="friday"] .bottom-dock { border-radius: 6px; background: #1a1613; }
     html[data-theme="friday"] .only-jarvis { display: none !important; }
     html[data-theme="friday"] .ai-ch-tab { border-radius: 4px !important; }
+    html[data-theme="friday"] .voice-sub-bar { border-radius: 6px !important; }
 
     .modal-bg { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,5,9,0.82); backdrop-filter: blur(5px); }
     .modal-bg.open { display: flex; }
+    body.voice-dialog-on #gemini-modal { padding-bottom: 128px; }
     .modal-box { width: 100%; max-width: 600px; max-height: 88vh; display: flex; flex-direction: column; }
     .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
     .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 7px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); flex-wrap: wrap; }
@@ -241,8 +245,9 @@
     .empty { text-align: center; color: var(--dim); font-size: 12.5px; padding: 18px 8px; }
 
     /* 내장 AI 채팅 모달 & 채널 바 */
-    #gemini-modal .modal-box { max-width: 780px; height: min(88vh, 760px); }
+    #gemini-modal .modal-box { max-width: 780px; height: min(86vh, 760px); }
     #gemini-modal .modal-body { flex: 1; overflow: hidden; }
+    #gemini-modal.drag-over .ai-chat-log { border-color: var(--cyan); box-shadow: inset 0 0 24px var(--cyan-dim); }
     .ai-ch-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
       padding: 6px 8px; border-radius: 8px; background: var(--cyan-soft); border: 1px solid var(--cyan-dim);
@@ -269,13 +274,15 @@
     .ai-chat-log {
       flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
       padding: 10px; border-radius: 8px; background: var(--input); border: 1px solid var(--cyan-dim);
-      min-height: 180px;
+      min-height: 160px; transition: border-color 0.15s, box-shadow 0.15s;
     }
     .ai-msg { max-width: 90%; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.55; word-break: break-word; }
     .ai-msg.user { align-self: flex-end; background: rgba(0,240,255,0.18); border: 1px solid var(--cyan); color: #fff; }
     .ai-msg.model { align-self: flex-start; background: var(--cyan-soft); border: 1px solid var(--cyan-dim); color: var(--text); }
     .ai-msg.error { align-self: flex-start; background: rgba(255,42,75,0.12); border: 1px solid var(--red); color: #ffd4dc; }
     .ai-msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-bottom: 4px; }
+    .ai-msg-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .ai-msg-img { width: 84px; height: 84px; object-fit: cover; border-radius: 7px; border: 1px solid var(--cyan); cursor: zoom-in; background: #000; }
     .ai-delta-tag { display: inline-block; margin-top: 5px; font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.35); border: 1px solid var(--cyan-dim); color: var(--dim); }
     .ai-acts-box { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--cyan-dim); display: flex; flex-direction: column; gap: 5px; }
     .ai-act-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 5px 8px; border-radius: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(0,255,157,0.35); color: var(--green); flex-wrap: wrap; }
@@ -283,8 +290,48 @@
     .ai-code { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.45); border: 1px solid var(--cyan-dim); color: var(--cyan); }
     .ai-pre { font-family: var(--mono); font-size: 11.5px; padding: 8px; margin: 6px 0; border-radius: 6px; background: rgba(0,0,0,0.55); border: 1px solid var(--cyan-dim); overflow-x: auto; white-space: pre; }
     .ai-opt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); flex-shrink: 0; }
-    .ai-input-row { display: flex; gap: 7px; align-items: flex-end; flex-shrink: 0; }
-    #ai-input { flex: 1; min-height: 44px; max-height: 120px; resize: vertical; }
+
+    /* 사진 첨부 미리보기 스트립 */
+    .ai-img-preview { display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; padding: 6px 8px; border-radius: 8px; background: var(--cyan-soft); border: 1px dashed var(--cyan-dim); }
+    .ai-img-preview.show { display: flex; }
+    .ai-img-chip { position: relative; width: 58px; height: 58px; border-radius: 7px; overflow: hidden; border: 1px solid var(--cyan); background: #000; flex-shrink: 0; }
+    .ai-img-chip img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .ai-img-rm {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+      border-radius: 50%; border: none; background: rgba(255,42,75,0.92); color: #fff;
+      font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .ai-input-row { display: flex; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+    #ai-input { flex: 1; min-height: 44px; max-height: 110px; resize: vertical; }
+
+    /* 실시간 음성 대화 하단 자막 바 */
+    .voice-sub-bar {
+      display: none; position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: max(62px, calc(env(safe-area-inset-bottom) + 58px));
+      z-index: 1200; width: min(760px, calc(100vw - 20px));
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(2, 11, 17, 0.95); border: 1.5px solid var(--cyan);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 28px var(--cyan-dim), 0 10px 30px rgba(0, 0, 0, 0.78);
+      flex-direction: column; gap: 6px;
+    }
+    .voice-sub-bar.show { display: flex; }
+    .voice-sub-bar.st-listen { border-color: var(--red); box-shadow: 0 0 24px rgba(255,42,75,0.35), 0 10px 30px rgba(0,0,0,0.78); }
+    .voice-sub-bar.st-speak { border-color: var(--green); box-shadow: 0 0 24px rgba(0,255,157,0.28), 0 10px 30px rgba(0,0,0,0.78); }
+    .voice-sub-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .voice-sub-state { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--cyan); }
+    .vs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+    .voice-sub-bar.st-listen .vs-dot { background: var(--red); animation: pulseDot 0.9s infinite; }
+    .voice-sub-bar.st-listen .voice-sub-state { color: #ff8aa0; }
+    .voice-sub-bar.st-speak .vs-dot { background: var(--green); animation: pulseDot 1.1s infinite; }
+    .voice-sub-bar.st-speak .voice-sub-state { color: var(--green); }
+    .voice-sub-text { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.45; min-height: 22px; max-height: 92px; overflow-y: auto; word-break: break-word; }
+    .voice-sub-prev { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 사진 크게 보기 모달 */
+    #img-view-modal { z-index: 1300; }
+    #img-view-modal .modal-box { max-width: min(92vw, 860px); align-items: center; }
+    #img-view-el { max-width: 100%; max-height: 76vh; border-radius: 8px; border: 1px solid var(--cyan-dim); }
 
     #html-preview-modal .modal-box { max-width: 900px; height: min(86vh, 760px); }
     #hp-frame { flex: 1; width: 100%; border: 1px solid var(--cyan-dim); border-radius: 8px; background: #fff; }
@@ -296,14 +343,6 @@
     .guide-step ol, .guide-step ul { padding-left: 19px; margin-top: 4px; }
     .guide-warn { padding: 10px 12px; border-radius: 8px; background: rgba(255,184,0,0.1); border: 1px solid var(--amber); font-size: 12.5px; line-height: 1.55; }
     .guide-warn strong { color: var(--amber); }
-
-    .voice-banner {
-      display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 950;
-      padding: 8px 16px; border-radius: 99px; background: rgba(20, 4, 10, 0.94);
-      border: 1px solid var(--red); color: #fff; font-family: var(--mono); font-size: 12.5px;
-      box-shadow: 0 0 20px rgba(255, 42, 75, 0.45);
-    }
-    .voice-banner.show { display: block; }
 
     @media (max-width: 820px) {
       .day-ruler span:not(.near) { display: none; }
@@ -317,6 +356,8 @@
       .brand .lbl-sub { display: none; }
       .dday-add { grid-template-columns: 1fr 1fr; }
       .dday-add #dday-add { grid-column: 1 / -1; }
+      .voice-sub-text { font-size: 14px; }
+      body.voice-dialog-on #gemini-modal { padding-bottom: 138px; }
     }
   </style>
 </head>
@@ -354,7 +395,6 @@
   <!-- ===================== 메인 대시보드 ===================== -->
   <div id="app-view">
     <div id="day-ruler" class="day-ruler" aria-hidden="true"></div>
-    <div id="voice-banner" class="voice-banner">🎙 듣는 중... ("자비스" 또는 "프라이데이"라고 말해보세요)</div>
 
     <header class="topbar">
       <div class="brand">
@@ -365,7 +405,7 @@
       </div>
       <div class="p-acts">
         <span id="mini-pill" class="mini-pill">⏱ <span id="mini-txt">00:00</span></span>
-        <button id="btn-voice" type="button" class="btn sm" title="음성 명령">🎙</button>
+        <button id="btn-voice" type="button" class="btn sm" title="실시간 음성 대화 시작/종료">🎙</button>
         <button id="btn-gemini-top" type="button" class="btn sm primary" title="내장 AI 채팅">✨ AI</button>
         <button id="btn-settings" type="button" class="btn sm" title="설정">⚙ 설정</button>
       </div>
@@ -485,6 +525,24 @@
       <button type="button" class="btn sm only-jarvis" id="btn-edit-widgets">🧩 위젯편집</button>
     </nav>
   </div>
+
+  <!-- 실시간 핸즈프리 음성 대화 하단 자막 바 -->
+  <div id="voice-sub-bar" class="voice-sub-bar" role="status" aria-live="polite">
+    <div class="voice-sub-top">
+      <div class="voice-sub-state"><span class="vs-dot"></span><span id="vs-label">대기 중</span><span id="vs-img-badge" class="status-chip ok" style="display:none;">사진 0장</span></div>
+      <div class="p-acts">
+        <button type="button" class="btn sm icon" id="vs-btn-img" title="사진 첨부 후 말로 질문">📷</button>
+        <button type="button" class="btn sm" id="vs-btn-listen" title="말 끊고 바로 듣기">듣기</button>
+        <button type="button" class="btn sm icon" id="vs-btn-chat" title="채팅 창 보기">💬</button>
+        <button type="button" class="btn sm danger" id="vs-btn-stop">✕ 종료</button>
+      </div>
+    </div>
+    <div id="vs-prev" class="voice-sub-prev"></div>
+    <div id="vs-text" class="voice-sub-text">말씀하시면 자동으로 전송됩니다.</div>
+  </div>
+
+  <!-- 공통 사진 첨부 파일 입력 -->
+  <input id="ai-img-file" type="file" accept="image/*" multiple style="display:none;" />
 
   <!-- ===================== 숨겨진 보조 위젯 뱅크 ===================== -->
   <div id="widget-bank" style="display:none;">
@@ -648,7 +706,7 @@
         </div>
 
         <div class="set-row">
-          <div><strong>PC 음성 인식 단축키</strong><div style="font-size:11px; color:var(--dim);">입력창 밖에서 누르면 마이크 켜짐</div></div>
+          <div><strong>PC 음성 인식 단축키</strong><div style="font-size:11px; color:var(--dim);">입력창 밖에서 누르면 핸즈프리 음성 대화 시작/종료</div></div>
           <button type="button" class="btn sm primary" id="set-voice-key">현재: F (변경)</button>
         </div>
         <div class="set-row">
@@ -695,7 +753,7 @@
     </div>
   </div>
 
-  <!-- ===================== 모달 3: 내장 AI 채팅 (멀티 채널 + 델타 전송 + 직접 수정) ===================== -->
+  <!-- ===================== 모달 3: 내장 AI 채팅 (멀티 채널 + 사진 첨부 + 음성 대화) ===================== -->
   <div id="gemini-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -713,7 +771,6 @@
         </div>
       </div>
       <div class="modal-body">
-        <!-- 채팅 채널 선택/관리 바 -->
         <div id="ai-channel-bar" class="ai-ch-bar">
           <div id="ai-channel-list" class="ai-ch-list"></div>
           <div class="ai-ch-acts">
@@ -724,7 +781,7 @@
         </div>
 
         <div id="ai-nokey-bar" class="ai-nokey-bar">
-          <span>API 키가 없습니다. 키를 등록하면 이 창에서 대화하고 파일·HTML도 직접 수정할 수 있습니다.</span>
+          <span>API 키가 없습니다. 키를 등록하면 이 창에서 대화하고 사진 분석·파일·HTML 수정도 할 수 있습니다.</span>
           <div class="p-acts">
             <button type="button" class="btn sm primary" id="ai-go-cfg">🔑 키 입력</button>
             <button type="button" class="btn sm" id="ai-go-guide">📘 설명서</button>
@@ -735,7 +792,7 @@
 
         <div class="ai-opt-row">
           <div class="p-acts">
-            <label style="cursor:pointer;"><input id="ai-inc-ctx" type="checkbox" checked /> 파일 연동 (변경분만 전송·시크릿 제외)</label>
+            <label style="cursor:pointer;"><input id="ai-inc-ctx" type="checkbox" checked /> 파일 연동 (변경분만·시크릿 제외)</label>
             <label style="cursor:pointer;"><input id="ai-auto-tts" type="checkbox" checked /> 자동 TTS</label>
           </div>
           <div class="p-acts">
@@ -744,15 +801,30 @@
           </div>
         </div>
 
+        <div id="ai-img-preview" class="ai-img-preview"></div>
+
         <div class="ai-input-row">
-          <textarea id="ai-input" class="field" placeholder="질문이나 수정 요청 (예: 할일에 운동 추가해줘, HTML로 계산기 만들어줘)"></textarea>
-          <button type="button" class="btn primary" id="ai-send" style="height:44px; padding:0 16px;">전송</button>
+          <button type="button" class="btn icon" id="ai-btn-img" style="height:44px;" title="사진 첨부 (최대 4장 · Ctrl+V · 드래그 가능)">📷</button>
+          <button type="button" class="btn icon" id="ai-btn-voice" style="height:44px;" title="보내기 없이 음성으로 연속 대화">🎙</button>
+          <textarea id="ai-input" class="field" placeholder="질문·사진 붙여넣기(Ctrl+V) 또는 옆 🎙 눌러 말로 대화"></textarea>
+          <button type="button" class="btn primary" id="ai-send" style="height:44px; padding:0 15px;">전송</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================== 모달 4: AI가 수정한 HTML 즉시 미리보기 ===================== -->
+  <!-- ===================== 모달 4: 사진 크게 보기 ===================== -->
+  <div id="img-view-modal" class="modal-bg">
+    <div class="panel modal-box">
+      <div class="p-head" style="width:100%;">
+        <div class="p-title">🖼 첨부 사진</div>
+        <button type="button" class="btn sm" data-close="img-view-modal">닫기</button>
+      </div>
+      <img id="img-view-el" alt="첨부 이미지" />
+    </div>
+  </div>
+
+  <!-- ===================== 모달 5: AI가 수정한 HTML 즉시 미리보기 ===================== -->
   <div id="html-preview-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -767,7 +839,7 @@
     </div>
   </div>
 
-  <!-- ===================== 모달 5: 초보자용 API 발급 설명서 ===================== -->
+  <!-- ===================== 모달 6: 초보자용 API 발급 설명서 ===================== -->
   <div id="api-guide-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -777,7 +849,7 @@
       <div class="modal-body">
         <div class="guide-step">
           <h4>1. API 키가 뭔가요?</h4>
-          <p>구글 보안 정책상 Gemini 웹사이트 자체를 자비스 안에 그대로 넣을 수는 없어요. 대신 <strong>API 키</strong>를 등록하면, 자비스가 이 창 안에서 직접 AI와 대화하고 할 일·메모·HTML 파일까지 추가·수정해 줄 수 있어요.</p>
+          <p>구글 보안 정책상 Gemini 웹사이트 자체를 자비스 안에 그대로 넣을 수는 없어요. 대신 <strong>API 키</strong>를 등록하면, 자비스가 이 창 안에서 직접 대화·사진 분석·할 일/메모/HTML 파일 수정까지 처리할 수 있어요.</p>
         </div>
         <div class="guide-step">
           <h4>2. API 키 발급받기 & 레포 저장 (4단계)</h4>
@@ -789,11 +861,11 @@
           </ol>
         </div>
         <div class="guide-step">
-          <h4>3. 멀티 채널 & 토큰 절약·직접 수정 기능</h4>
+          <h4>3. 핸즈프리 음성 대화 · 사진 전송 · 채널 기능</h4>
           <ul>
-            <li><strong>채팅 채널 전환:</strong> 상단 <strong>[+ 채널]</strong> 버튼으로 주제별 채널(예: 일상, HTML 제작)을 만들어 전환할 수 있으며, 각 채널은 별도의 대화와 파일 전송 상태를 유지합니다.</li>
-            <li><strong>변경분만 전송:</strong> 해당 채널에서 이미 보낸 뒤 수정되지 않은 메모·할 일·HTML 파일은 다음 질문 때 다시 보내지 않습니다.</li>
-            <li><strong>직접 추가·수정·HTML 제작:</strong> 할 일, 루틴, D-Day, 시청기록, 일반 메모(<code>.txt</code>), HTML 파일(<code>sandboxes/*.html</code>)을 채팅으로 바로 만들거나 수정할 수 있습니다. (삭제는 48시간 휴지통 이동)</li>
+            <li><strong>실시간 음성 대화:</strong> <strong>🎙</strong> 또는 단축키(기본 <code>F</code>)를 누르면 보내기 버튼 없이 말로 대화하고 하단에 실시간 자막이 뜹니다. 답변이 끝나면 자동으로 다시 듣기를 시작하며, <strong>"대화 종료"</strong> / <strong>"그만"</strong>이라고 말하거나 <strong>[✕ 종료]</strong>를 누르면 끝납니다.</li>
+            <li><strong>사진 첨부:</strong> 채팅창 <strong>📷</strong> 버튼, <code>Ctrl+V</code> 붙여넣기, 드래그 앤 드롭, 또는 음성 자막 바의 <strong>📷</strong>로 최대 4장까지 보낼 수 있습니다. (자동 압축 전송 · 기록에는 작은 썸네일 저장)</li>
+            <li><strong>멀티 채널 & 변경분만 전송:</strong> 상단 <strong>[+ 채널]</strong>로 대화를 나눌 수 있고, 해당 채널에서 이미 보낸 뒤 안 바뀐 파일은 다시 보내지 않습니다.</li>
             <li><strong>시크릿 보호:</strong> <code>secret/</code>(메모장2) 문서는 AI가 절대 읽거나 수정하지 않습니다.</li>
           </ul>
         </div>
@@ -816,7 +888,7 @@
     </div>
   </div>
 
-  <!-- ===================== 모달 6: 휴지통 ===================== -->
+  <!-- ===================== 모달 7: 휴지통 ===================== -->
   <div id="trash-modal" class="modal-bg">
     <div class="panel modal-box">
       <div class="p-head">
@@ -844,6 +916,8 @@
       const MAX_STORED_MSGS_PER_CH = 30;
       const MAX_FILE_CHARS = 42000;
       const MAX_CHAT_BYTES = 450000;
+      const MAX_IMAGES = 4;
+      const MAX_HISTORY_IMG_MSGS = 3;
       const ACTION_RE = /```jarvis_actions\s*([\s\S]*?)```/gi;
 
       let ddayData = [], ddaySha = null;
@@ -851,7 +925,17 @@
       let todosCache = { items: [], routines: { daily: '', weekly: '', monthly: '' } };
       let notesIndex = [], watchlistCache = [], sandboxIndex = [], vaultEncCache = null;
       let ddayDirty = false, ddayHistory = null, activeModalTool = null;
-      let deferredPwaPrompt = null, awaitingVoiceKey = false, recognition = null, isListening = false;
+      let deferredPwaPrompt = null, awaitingVoiceKey = false;
+
+      // 음성 핸즈프리 대화 상태
+      let recognition = null, isListening = false, voiceDialogActive = false;
+      let micPausedForTts = false, manualVoiceStop = false, emptySilenceCount = 0;
+      let voiceRestartTimer = null, speakRunId = 0, subIdleTimer = null;
+      let voicePersonaOverride = null;
+
+      // 사진 첨부 상태
+      let pendingImages = []; // { id, name, mimeType, sendData, thumbUrl, fullUrl }
+      const sessionImageMap = {}; // msgId -> [{ mimeType, data, fullUrl }]
 
       let aiCfgSha = null, aiCfgSyncedRepo = false;
       let aiChatSha = null;
@@ -898,6 +982,105 @@
       function todayStr() {
         const d = new Date(), p = (n) => String(n).padStart(2, '0');
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      }
+
+      function parseDataUrl(url) {
+        const m = String(url || '').match(/^data:([^;]+);base64,(.+)$/);
+        return m ? { mimeType: m[1], data: m[2] } : null;
+      }
+
+      /* ================= 이미지 압축 & 첨부 ================= */
+      function resizeCanvasToJpeg(img, maxDim, quality) {
+        let w = img.naturalWidth || img.width || 1;
+        let h = img.naturalHeight || img.height || 1;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.max(1, Math.round(h * (maxDim / w))); w = maxDim; }
+          else { w = Math.max(1, Math.round(w * (maxDim / h))); h = maxDim; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        return cv.toDataURL('image/jpeg', quality);
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const rd = new FileReader();
+          rd.onerror = () => reject(new Error('이미지 읽기 실패'));
+          rd.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('지원하지 않는 이미지 형식입니다.'));
+            img.onload = () => {
+              const fullUrl = resizeCanvasToJpeg(img, 1024, 0.8);
+              const thumbUrl = resizeCanvasToJpeg(img, 240, 0.62);
+              const parsed = parseDataUrl(fullUrl);
+              if (!parsed) return reject(new Error('이미지 인코딩 실패'));
+              resolve({
+                id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: file.name || 'photo.jpg',
+                mimeType: parsed.mimeType,
+                sendData: parsed.data,
+                fullUrl,
+                thumbUrl
+              });
+            };
+            img.src = ev.target.result;
+          };
+          rd.readAsDataURL(file);
+        });
+      }
+
+      async function addImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && /^image\//i.test(f.type));
+        if (!files.length) return;
+        const remain = MAX_IMAGES - pendingImages.length;
+        if (remain <= 0) return Jarvis.ui.toast(`사진은 한 번에 최대 ${MAX_IMAGES}장까지 첨부됩니다.`, 'warn');
+        let added = 0;
+        for (const f of files.slice(0, remain)) {
+          try {
+            const comp = await compressImageFile(f);
+            pendingImages.push(comp);
+            added++;
+          } catch (err) {
+            Jarvis.ui.toast(err.message, 'error');
+          }
+        }
+        renderPendingImages();
+        if (added) {
+          Jarvis.ui.toast(`사진 ${added}장 첨부됨` + (voiceDialogActive ? ' · 그대로 질문하세요' : ''), 'success', 2200);
+          if (voiceDialogActive && !aiBusy && !isListening && !window.speechSynthesis?.speaking) {
+            setSubtitle('listen', '사진이 첨부되었습니다. 무엇이 궁금한가요?', `사진 ${pendingImages.length}장 준비됨`);
+            scheduleNextListen(200);
+          }
+        }
+      }
+
+      function renderPendingImages() {
+        const wrap = $('ai-img-preview');
+        const badge = $('vs-img-badge');
+        if (!pendingImages.length) {
+          wrap.classList.remove('show');
+          wrap.innerHTML = '';
+          badge.style.display = 'none';
+          return;
+        }
+        wrap.innerHTML = pendingImages.map((im) =>
+          `<div class="ai-img-chip" data-img-id="${Jarvis.ui.escapeHtml(im.id)}">` +
+          `<img src="${im.thumbUrl}" alt="${Jarvis.ui.escapeHtml(im.name)}" data-zoom-pending="${Jarvis.ui.escapeHtml(im.id)}" />` +
+          `<button type="button" class="ai-img-rm" data-rm-img="${Jarvis.ui.escapeHtml(im.id)}" title="제거">✕</button></div>`
+        ).join('');
+        wrap.classList.add('show');
+        badge.textContent = `사진 ${pendingImages.length}장`;
+        badge.style.display = 'inline-block';
+      }
+
+      function openImageLightbox(src) {
+        if (!src) return;
+        $('img-view-el').src = src;
+        $('img-view-modal').classList.add('open');
       }
 
       /* ================= API 설정 (레포 ai_config.json + localStorage) ================= */
@@ -1020,7 +1203,7 @@
         }
       }
 
-      /* ================= 멀티 채널 채팅 저장/복원 (ai_chat.json v3 + v2 자동 마이그레이션) ================= */
+      /* ================= 멀티 채널 채팅 저장/복원 ================= */
       function makeChannel(name) {
         return {
           id: 'ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
@@ -1041,7 +1224,6 @@
           const activeChannelId = channels.some((c) => c.id === raw.activeChannelId) ? raw.activeChannelId : channels[0].id;
           return { version: 3, updatedAt: Number(raw.updatedAt || 0), activeChannelId, channels };
         }
-        // v2 단일 대화 자동 마이그레이션
         if (raw && Array.isArray(raw.messages)) {
           const ts = Number(raw.updatedAt || 0);
           return {
@@ -1088,12 +1270,14 @@
         let guard = 0;
         while (JSON.stringify(aiChatStore).length > MAX_CHAT_BYTES && guard < 120) {
           guard++;
-          // 가장 메시지가 많은 채널(동일하면 비활성 우선)의 오래된 메시지부터 제거
           const sorted = aiChatStore.channels.slice().filter((c) => c.messages.length > 0).sort((a, b) => {
             if (b.messages.length !== a.messages.length) return b.messages.length - a.messages.length;
             return (a.id === aiChatStore.activeChannelId ? 1 : 0) - (b.id === aiChatStore.activeChannelId ? 1 : 0);
           });
           if (!sorted.length) break;
+          // 썸네일이 있는 오래된 메시지부터 이미지 썸네일만 먼저 비우거나 메시지 제거
+          const oldImgMsg = sorted[0].messages.find((m) => Array.isArray(m.images) && m.images.length);
+          if (oldImgMsg) { oldImgMsg.images = []; continue; }
           sorted[0].messages.shift();
         }
       }
@@ -1124,15 +1308,9 @@
 
       function switchChannel(chId) {
         if (aiBusy) return Jarvis.ui.toast('응답 생성 중에는 채널을 바꿀 수 없습니다.', 'warn');
-        if (!aiChatStore.channels.some((c) => c.id === chId)) return;
-        if (aiChatStore.activeChannelId === chId) return;
-        aiChatStore.activeChannelId = chId;
-        forceResendAll = false;
-        Jarvis.tts.stop();
-        writeLocalChat();
-        renderChannelBar();
-        renderAiChat();
-        updateChannelDeltaPreview();
+        if (!aiChatStore.channels.some((c) => c.id === chId) || aiChatStore.activeChannelId === chId) return;
+        aiChatStore.activeChannelId = chId; forceResendAll = false;
+        stopCurrentSpeech(); writeLocalChat(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
       }
 
       async function createNewChannel() {
@@ -1140,15 +1318,9 @@
         const name = prompt('새 채팅 채널 이름을 입력하세요:', `채널 ${aiChatStore.channels.length + 1}`);
         if (name === null) return;
         const ch = makeChannel(name.trim() || `채널 ${aiChatStore.channels.length + 1}`);
-        aiChatStore.channels.push(ch);
-        aiChatStore.activeChannelId = ch.id;
-        forceResendAll = false;
-        Jarvis.tts.stop();
-        renderChannelBar();
-        renderAiChat();
-        updateChannelDeltaPreview();
-        await persistAiChat();
-        Jarvis.ui.toast(`'# ${ch.name}' 채널을 만들었습니다.`, 'success');
+        aiChatStore.channels.push(ch); aiChatStore.activeChannelId = ch.id; forceResendAll = false;
+        stopCurrentSpeech(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+        await persistAiChat(); Jarvis.ui.toast(`'# ${ch.name}' 채널을 만들었습니다.`, 'success');
       }
 
       async function renameActiveChannel() {
@@ -1156,10 +1328,8 @@
         const ch = getActiveChannel();
         const next = prompt('바꿀 채널 이름을 입력하세요:', ch.name);
         if (next === null || !next.trim()) return;
-        ch.name = next.trim().slice(0, 24);
-        ch.updatedAt = Date.now();
-        renderChannelBar();
-        await persistAiChat();
+        ch.name = next.trim().slice(0, 24); ch.updatedAt = Date.now();
+        renderChannelBar(); await persistAiChat();
         Jarvis.ui.toast(`채널 이름이 '# ${ch.name}'(으)로 변경되었습니다.`, 'success');
       }
 
@@ -1170,20 +1340,14 @@
           if (!ch.messages.length) return Jarvis.ui.toast('마지막 채널은 삭제할 수 없습니다.', 'warn');
           if (!confirm(`마지막 채널('# ${ch.name}')은 지울 수 없습니다. 대신 대화 내용만 비울까요?`)) return;
           ch.messages = []; ch.updatedAt = Date.now(); forceResendAll = false;
-          Jarvis.tts.stop(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
-          await persistAiChat();
-          return;
+          stopCurrentSpeech(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+          await persistAiChat(); return;
         }
         if (!confirm(`'# ${ch.name}' 채널과 안의 대화(${ch.messages.length}건)를 삭제할까요?`)) return;
         aiChatStore.channels = aiChatStore.channels.filter((c) => c.id !== ch.id);
-        aiChatStore.activeChannelId = aiChatStore.channels[0].id;
-        forceResendAll = false;
-        Jarvis.tts.stop();
-        renderChannelBar();
-        renderAiChat();
-        updateChannelDeltaPreview();
-        await persistAiChat();
-        Jarvis.ui.toast('채널을 삭제했습니다.', 'info');
+        aiChatStore.activeChannelId = aiChatStore.channels[0].id; forceResendAll = false;
+        stopCurrentSpeech(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+        await persistAiChat(); Jarvis.ui.toast('채널을 삭제했습니다.', 'info');
       }
 
       async function loadAiChatFromRepo() {
@@ -1194,45 +1358,27 @@
           if (res.data) {
             const remote = normalizeChatData(res.data);
             if (!res.fromCache || remote.updatedAt >= local.updatedAt) {
-              // 로컬에 마지막으로 보던 채널 ID가 원격에도 있으면 유지
-              if (remote.channels.some((c) => c.id === local.activeChannelId)) {
-                remote.activeChannelId = local.activeChannelId;
-              }
-              aiChatStore = remote;
-              writeLocalChat();
-            } else {
-              aiChatStore = local;
-            }
-          } else {
-            aiChatStore = local;
-          }
+              if (remote.channels.some((c) => c.id === local.activeChannelId)) remote.activeChannelId = local.activeChannelId;
+              aiChatStore = remote; writeLocalChat();
+            } else aiChatStore = local;
+          } else aiChatStore = local;
           $('ai-sync-chip').className = 'status-chip ok';
         } catch (_) {
-          aiChatStore = local;
-          $('ai-sync-chip').className = 'status-chip offline';
+          aiChatStore = local; $('ai-sync-chip').className = 'status-chip offline';
         }
-        renderChannelBar();
-        renderAiChat();
-        updateChannelDeltaPreview();
+        renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
       }
 
       async function persistAiChat() {
-        trimChatStore();
-        aiChatStore.updatedAt = Date.now();
-        writeLocalChat();
-        updateSyncChip();
+        trimChatStore(); aiChatStore.updatedAt = Date.now(); writeLocalChat(); updateSyncChip();
         if (!navigator.onLine && !Jarvis.auth.isGuest()) {
-          $('ai-sync-chip').textContent = '로컬 임시저장';
-          $('ai-sync-chip').className = 'status-chip offline';
-          return;
+          $('ai-sync-chip').textContent = '로컬 임시저장'; $('ai-sync-chip').className = 'status-chip offline'; return;
         }
         try {
           const saved = await Jarvis.gh.putJson(AI_CHAT_PATH, aiChatStore, 'Jarvis: AI 채팅 채널 저장', aiChatSha);
-          aiChatSha = saved.sha;
-          $('ai-sync-chip').className = 'status-chip ok';
+          aiChatSha = saved.sha; $('ai-sync-chip').className = 'status-chip ok';
         } catch (_) {
-          $('ai-sync-chip').textContent = '로컬 유지(재시도 필요)';
-          $('ai-sync-chip').className = 'status-chip offline';
+          $('ai-sync-chip').textContent = '로컬 유지(재시도 필요)'; $('ai-sync-chip').className = 'status-chip offline';
         }
       }
 
@@ -1242,9 +1388,7 @@
         if (forceResendAll) return map;
         windowMsgs.forEach((m) => {
           if (m.role !== 'user') return;
-          if (m.sentMap && typeof m.sentMap === 'object') {
-            Object.keys(m.sentMap).forEach((k) => { map[k] = m.sentMap[k]; });
-          }
+          if (m.sentMap && typeof m.sentMap === 'object') Object.keys(m.sentMap).forEach((k) => { map[k] = m.sentMap[k]; });
           if (Array.isArray(m.deletedKeys)) m.deletedKeys.forEach((k) => { delete map[k]; });
         });
         return map;
@@ -1257,8 +1401,7 @@
       }
 
       async function buildDeltaContext(windowMsgs, prevActionNote) {
-        const isForce = forceResendAll;
-        forceResendAll = false;
+        const isForce = forceResendAll; forceResendAll = false;
         const alreadySent = isForce ? {} : getAlreadySentMap(windowMsgs);
         const sentMap = {}, deletedKeys = [], sections = [];
         let sentCount = 0, skipCount = 0;
@@ -1276,10 +1419,8 @@
         todosCache = (tdRes.data && typeof tdRes.data === 'object') ? tdRes.data : { items: [], routines: { daily: '', weekly: '', monthly: '' } };
         if (!Array.isArray(todosCache.items)) todosCache.items = [];
         if (!todosCache.routines) todosCache.routines = { daily: '', weekly: '', monthly: '' };
-        ddaySha = ddRes.sha || ddaySha;
-        ddayData = Array.isArray(ddRes.data) ? ddRes.data : [];
-        wlSha = wlRes.sha || wlSha;
-        watchlistCache = Array.isArray(wlRes.data) ? wlRes.data : [];
+        ddaySha = ddRes.sha || ddaySha; ddayData = Array.isArray(ddRes.data) ? ddRes.data : [];
+        wlSha = wlRes.sha || wlSha; watchlistCache = Array.isArray(wlRes.data) ? wlRes.data : [];
         notesIndex = (noteList || []).filter((f) => f.type === 'file' && /\.txt$/i.test(f.name) && !isSecretPath(f.path));
         sandboxIndex = (sbList || []).filter((f) => f.type === 'file' && /\.html?$/i.test(f.name) && !isSecretPath(f.path));
 
@@ -1304,8 +1445,7 @@
           presentKeys[item.key] = true;
           const isLocalSha = String(item.sha || '').startsWith('local_');
           if (!isLocalSha && item.sha && alreadySent[item.key] === item.sha) { skipCount++; continue; }
-          const f = await Jarvis.gh.getFile(item.key);
-          if (!f) continue;
+          const f = await Jarvis.gh.getFile(item.key); if (!f) continue;
           const sig = isLocalSha ? fnvHash(f.content) : (f.sha || fnvHash(f.content));
           if (alreadySent[item.key] === sig) { skipCount++; continue; }
           sentMap[item.key] = sig; sentCount++;
@@ -1360,7 +1500,7 @@
               todosChanged = true; results.push({ ok: true, summary: `할 일 수정: ${it.text} (${it.done ? '완료' : '미완료'}, ${it.date})` });
             } else if (act === 'todo_delete') {
               const idx = findByIdOrText(todosCache.items, a.id, a.matchText, 'text');
-              if (idx === -1) throw new Error(`삭제할 할 일을 찾지 못함`);
+              if (idx === -1) throw new Error('삭제할 할 일을 찾지 못함');
               const [rm] = todosCache.items.splice(idx, 1);
               todosChanged = true; trashQueue.push({ type: 'todo', title: `${rm.text} (${rm.date || ''})`, content: rm });
               results.push({ ok: true, summary: `할 일 휴지통 이동: ${rm.text}` });
@@ -1492,16 +1632,21 @@
         return results;
       }
 
-      /* ================= Gemini API 통신 ================= */
-      function buildSystemPrompt(isFri, channelName) {
+      /* ================= Gemini API 통신 (멀티모달 사진 + 음성 대화) ================= */
+      function buildSystemPrompt(isFri, channelName, isVoiceMode) {
         const persona = isFri
           ? '너는 F.R.I.D.A.Y.라는 개인 HUD AI 비서다. 한국어로 간결하고 명확하며 차분하게 답하라.'
           : '너는 J.A.R.V.I.S.라는 개인 HUD AI 비서다. 한국어로 간결하고 똑똑하며 정중하게 답하라.';
 
-        return persona + `\n\n[오늘 날짜: ${todayStr()} | 현재 채널: # ${channelName}]\n` +
-`[파일 컨텍스트 규칙]
-- 대화 중 [파일: ...] 블록으로 제공된 데이터는 변경되지 않는 한 이후 턴에 다시 전송되지 않는다. 이전 대화에 전달된 파일 내용을 그대로 기억하고 활용하라.
+        const voiceGuide = isVoiceMode
+          ? '\n[음성 대화 중] 사용자가 자막과 TTS로 듣는다. 핵심만 1~3문장 정도로 간결하고 자연스러운 구어체로 답하고, 불필요한 마크다운 기호는 줄여라.'
+          : '';
+
+        return persona + voiceGuide + `\n\n[오늘 날짜: ${todayStr()} | 현재 채널: # ${channelName}]\n` +
+`[파일·사진 컨텍스트 규칙]
+- 대화 중 [파일: ...] 블록으로 제공된 데이터는 변경되지 않는 한 이후 턴에 다시 전송되지 않는다. 이전 대화 내용을 그대로 기억하고 활용하라.
 - [파일 삭제됨: ...]이 오면 해당 파일은 사라진 것이다.
+- 사용자가 사진(문서·일정표·화면·사물 등)을 보내면 정확히 읽고 분석해 답하며, 요청이 있으면 할 일/메모/D-Day/HTML 작업으로 반영하라.
 - secret/(메모장2) 문서는 보안상 접근 불가하다.
 
 [데이터 추가·수정·삭제·HTML 제작 규칙]
@@ -1530,14 +1675,37 @@
       }
 
       function buildGeminiContents(windowMsgs) {
+        // 이미지가 포함된 최근 N개 메시지 ID만 추려 토큰 과다 사용 방지
+        const imgMsgIds = new Set();
+        for (let i = windowMsgs.length - 1; i >= 0; i--) {
+          const m = windowMsgs[i];
+          if (m.role === 'user' && !m.error && ((sessionImageMap[m.id] && sessionImageMap[m.id].length) || (Array.isArray(m.images) && m.images.length))) {
+            imgMsgIds.add(m.id);
+            if (imgMsgIds.size >= MAX_HISTORY_IMG_MSGS) break;
+          }
+        }
+
         const raw = [];
         windowMsgs.forEach((m) => {
           if (m.error) return;
           const role = m.role === 'model' ? 'model' : 'user';
           const text = role === 'user' ? (m.ctxBlock ? m.ctxBlock + '\n\n[사용자 메시지]\n' + m.text : m.text) : m.text;
-          if (!text) return;
-          if (raw.length && raw[raw.length - 1].role === role) raw[raw.length - 1].parts[0].text += '\n\n' + text;
-          else raw.push({ role, parts: [{ text }] });
+          const parts = [];
+          if (role === 'user' && imgMsgIds.has(m.id)) {
+            if (sessionImageMap[m.id] && sessionImageMap[m.id].length) {
+              sessionImageMap[m.id].forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+            } else if (Array.isArray(m.images)) {
+              m.images.forEach((thumb) => {
+                const parsed = parseDataUrl(thumb);
+                if (parsed) parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
+              });
+            }
+          }
+          if (text) parts.push({ text });
+          if (!parts.length) return;
+
+          if (raw.length && raw[raw.length - 1].role === role) raw[raw.length - 1].parts.push(...parts);
+          else raw.push({ role, parts });
         });
         while (raw.length && raw[0].role !== 'user') raw.shift();
         return raw;
@@ -1554,20 +1722,306 @@
       }
 
       function cleanForTts(raw) {
-        return String(raw || '').replace(/```[\s\S]*?```/g, ' 코드는 화면을 확인해 주세요. ').replace(/[`*#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 320);
+        return String(raw || '').replace(/```[\s\S]*?```/g, ' 코드는 화면을 확인해 주세요. ').replace(/[`*#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 420);
       }
 
+      function splitSentences(text) {
+        const clean = cleanForTts(text);
+        if (!clean) return [];
+        const chunks = clean.match(/[^.!?\n]+[.!?\n]*/g) || [clean];
+        return chunks.map((s) => s.trim()).filter(Boolean);
+      }
+
+      /* ================= 하단 자막 + 콜백 기반 TTS ================= */
+      function setSubtitle(state, mainText, prevText) {
+        const bar = $('voice-sub-bar');
+        bar.classList.remove('st-listen', 'st-think', 'st-speak');
+        if (state === 'listen') { bar.classList.add('st-listen'); $('vs-label').textContent = '듣는 중...'; $('vs-btn-listen').textContent = '듣는중'; }
+        else if (state === 'think') { bar.classList.add('st-think'); $('vs-label').textContent = '생각 중...'; $('vs-btn-listen').textContent = '듣기'; }
+        else if (state === 'speak') { bar.classList.add('st-speak'); $('vs-label').textContent = (voicePersonaOverride || Jarvis.settings.get().theme) === 'friday' ? 'F.R.I.D.A.Y. 말하는 중' : 'J.A.R.V.I.S. 말하는 중'; $('vs-btn-listen').textContent = '말 끊기'; }
+        else { $('vs-label').textContent = '대기 중 (눌러서 듣기)'; $('vs-btn-listen').textContent = '듣기'; }
+
+        if (mainText !== undefined) $('vs-text').textContent = mainText;
+        if (prevText !== undefined) $('vs-prev').textContent = prevText;
+      }
+
+      function stopCurrentSpeech() {
+        speakRunId++;
+        clearTimeout(subIdleTimer);
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      }
+
+      function pickKoreanVoice(mode) {
+        if (!('speechSynthesis' in window)) return null;
+        const koVoices = (window.speechSynthesis.getVoices() || []).filter((v) => /ko/i.test(v.lang));
+        if (!koVoices.length) return null;
+        if (mode === 'friday') {
+          return koVoices.find((v) => /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(v.name)) || koVoices[0];
+        }
+        return koVoices.find((v) => /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(v.name)) || koVoices[0];
+      }
+
+      function speakWithSubtitles(text, modeOverride, onDone, showBar) {
+        stopCurrentSpeech();
+        const myRun = speakRunId;
+        const mode = modeOverride || Jarvis.settings.get().theme;
+        const sentences = splitSentences(text);
+        const allowTts = Jarvis.settings.get().ttsEnabled && ('speechSynthesis' in window);
+        const fullClean = sentences.join(' ') || cleanForTts(text);
+
+        if (showBar) {
+          $('voice-sub-bar').classList.add('show');
+          setSubtitle('speak', sentences[0] || fullClean);
+        }
+
+        const finish = () => {
+          if (myRun !== speakRunId) return;
+          if (typeof onDone === 'function') onDone();
+        };
+
+        if (!allowTts || !sentences.length) {
+          if (showBar && fullClean) {
+            setSubtitle('speak', fullClean);
+            const waitMs = Math.min(6000, Math.max(2200, fullClean.length * 55));
+            subIdleTimer = setTimeout(finish, waitMs);
+          } else finish();
+          return;
+        }
+
+        let idx = 0;
+        const speakNext = () => {
+          if (myRun !== speakRunId) return;
+          if (idx >= sentences.length) { finish(); return; }
+          const chunk = sentences[idx++];
+          if (showBar) setSubtitle('speak', chunk);
+
+          try {
+            const utter = new SpeechSynthesisUtterance(chunk);
+            utter.lang = 'ko-KR';
+            const voice = pickKoreanVoice(mode);
+            if (voice) utter.voice = voice;
+            if (mode === 'friday') {
+              utter.pitch = voice && /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(voice.name) ? 1.05 : 1.16;
+              utter.rate = 1.04;
+            } else {
+              utter.pitch = voice && /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(voice.name) ? 0.96 : 0.84;
+              utter.rate = 1.02;
+            }
+            let settled = false;
+            const safetyMs = Math.max(3500, chunk.length * 260);
+            const safeTimer = setTimeout(() => { if (!settled) { settled = true; speakNext(); } }, safetyMs);
+            utter.onend = () => { if (!settled) { settled = true; clearTimeout(safeTimer); speakNext(); } };
+            utter.onerror = () => { if (!settled) { settled = true; clearTimeout(safeTimer); speakNext(); } };
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            finish();
+          }
+        };
+        speakNext();
+      }
+
+      /* ================= 핸즈프리 연속 음성 대화 엔진 ================= */
+      function setVoiceBtnsListening(active) {
+        $('btn-voice').classList.toggle('listening', active);
+        $('ai-btn-voice').classList.toggle('listening', active);
+      }
+
+      function toggleVoiceDialog() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return Jarvis.ui.toast('이 브라우저는 음성 인식을 지원하지 않습니다.', 'warn');
+        if (voiceDialogActive) {
+          stopVoiceDialog();
+          return;
+        }
+        startVoiceDialog();
+      }
+
+      function startVoiceDialog() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return;
+        stopCurrentSpeech();
+        voiceDialogActive = true;
+        emptySilenceCount = 0;
+        voicePersonaOverride = null;
+        document.body.classList.add('voice-dialog-on');
+        $('voice-sub-bar').classList.add('show');
+        Jarvis.sfx.mic();
+        setSubtitle('listen', '말씀하세요... (멈추면 자동 전송)', pendingImages.length ? `사진 ${pendingImages.length}장 첨부됨` : '종료하려면 "그만" 또는 ✕ 종료');
+        startSingleListenTurn();
+      }
+
+      function stopVoiceDialog() {
+        voiceDialogActive = false;
+        manualVoiceStop = true;
+        micPausedForTts = false;
+        clearTimeout(voiceRestartTimer);
+        stopCurrentSpeech();
+        try { if (recognition) recognition.abort(); } catch (_) {}
+        recognition = null;
+        isListening = false;
+        setVoiceBtnsListening(false);
+        document.body.classList.remove('voice-dialog-on');
+        $('voice-sub-bar').classList.remove('show');
+      }
+
+      function scheduleNextListen(delayMs) {
+        clearTimeout(voiceRestartTimer);
+        if (!voiceDialogActive || aiBusy) return;
+        voiceRestartTimer = setTimeout(() => {
+          if (voiceDialogActive && !aiBusy && !isListening) startSingleListenTurn();
+        }, delayMs == null ? 280 : delayMs);
+      }
+
+      function startSingleListenTurn() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR || !voiceDialogActive || aiBusy) return;
+        try { if (recognition) recognition.abort(); } catch (_) {}
+
+        manualVoiceStop = false;
+        micPausedForTts = false;
+        let finalBuf = '';
+        let latestInterim = '';
+
+        const rec = new SR();
+        recognition = rec;
+        rec.lang = 'ko-KR';
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          isListening = true;
+          setVoiceBtnsListening(true);
+          if (voiceDialogActive) {
+            setSubtitle('listen', pendingImages.length ? '사진과 함께 말씀하세요...' : '듣고 있습니다...', $('vs-prev').textContent || '');
+          }
+        };
+
+        rec.onresult = (e) => {
+          let fin = '', inter = '';
+          for (let i = 0; i < e.results.length; i++) {
+            const tr = (e.results[i][0] && e.results[i][0].transcript) || '';
+            if (e.results[i].isFinal) fin += tr;
+            else inter += tr;
+          }
+          if (fin) finalBuf = fin;
+          latestInterim = inter;
+          const live = (finalBuf + ' ' + latestInterim).trim();
+          if (live && voiceDialogActive) {
+            emptySilenceCount = 0;
+            setSubtitle('listen', live, '나:');
+          }
+        };
+
+        rec.onerror = (e) => {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            Jarvis.ui.toast('마이크 권한을 허용해 주세요.', 'error', 3500);
+            stopVoiceDialog();
+          } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+            setSubtitle('idle', '인식 오류: ' + (e.error || '확인 필요'));
+          }
+        };
+
+        rec.onend = () => {
+          if (recognition === rec) isListening = false;
+          setVoiceBtnsListening(false);
+          if (!voiceDialogActive || manualVoiceStop || micPausedForTts || aiBusy) return;
+
+          const spoken = (finalBuf + ' ' + latestInterim).trim();
+          if (spoken) {
+            emptySilenceCount = 0;
+            handleVoiceCommand(spoken);
+          } else {
+            emptySilenceCount++;
+            if (emptySilenceCount >= 4) {
+              setSubtitle('idle', '대기 중입니다. [듣기]를 눌러 다시 대화하세요.');
+            } else {
+              scheduleNextListen(350);
+            }
+          }
+        };
+
+        try { rec.start(); } catch (_) { setSubtitle('idle', '마이크 시작 대기 중... [듣기]를 눌러주세요.'); }
+      }
+
+      async function handleVoiceCommand(spoken) {
+        if (!spoken) { scheduleNextListen(300); return; }
+        let voiceMode = Jarvis.settings.get().theme, body = spoken;
+        if (/^(자비스|jarvis)/i.test(spoken)) { voiceMode = 'jarvis'; body = spoken.replace(/^(자비스|jarvis)[,\s]*/i, '').trim(); }
+        else if (/^(프라이데이|friday)/i.test(spoken)) { voiceMode = 'friday'; body = spoken.replace(/^(프라이데이|friday)[,\s]*/i, '').trim(); }
+        voicePersonaOverride = voiceMode;
+
+        const sayAndContinue = (msg, mode) => {
+          micPausedForTts = true;
+          speakWithSubtitles(msg, mode || voiceMode, () => {
+            micPausedForTts = false;
+            scheduleNextListen(320);
+          }, true);
+        };
+
+        // 종료 명령
+        if (/^(그만|종료|대화\s*종료|대화\s*끝|음성\s*종료|꺼져|닫아)$/.test(body)) {
+          speakWithSubtitles('음성 대화를 종료합니다.', voiceMode, stopVoiceDialog, true);
+          return;
+        }
+        if (!body) {
+          sayAndContinue(voiceMode === 'friday' ? '네, 프라이데이입니다. 말씀하세요.' : '네, 자비스입니다. 말씀하세요.', voiceMode);
+          return;
+        }
+        if (/프라이데이\s*모드|프라이데이로/.test(body)) {
+          Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); renderAiChat();
+          sayAndContinue('프라이데이 모드로 전환했습니다.', 'friday'); return;
+        }
+        if (/자비스\s*모드|자비스로/.test(body)) {
+          Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); renderAiChat();
+          sayAndContinue('자비스 모드로 복귀했습니다.', 'jarvis'); return;
+        }
+        if (/(할\s*일|투두|달력).*(열어|보여)/.test(body)) {
+          speakWithSubtitles('할 일과 달력을 엽니다.', voiceMode, () => { location.href = './todo/'; }, true); return;
+        }
+        if (/(메모장\s*2|시크릿).*(열어|보여)/.test(body)) {
+          speakWithSubtitles('메모장2를 엽니다.', voiceMode, () => { location.href = './secret/'; }, true); return;
+        }
+        if (/(메모|시청\s*기록).*(열어|보여)/.test(body)) {
+          speakWithSubtitles('메모장을 엽니다.', voiceMode, () => { location.href = './memo/'; }, true); return;
+        }
+        if (/(html|실행기|샌드박스).*(열어|보여)/i.test(body)) {
+          speakWithSubtitles('HTML 실행기를 엽니다.', voiceMode, () => { location.href = './sandbox/'; }, true); return;
+        }
+        if (/(디데이|돌림판|아스키|통계).*(열어|보여)/.test(body)) {
+          const map = { '디데이': 'dday', '돌림판': 'wheel', '아스키': 'ascii', '통계': 'stats' };
+          const key = Object.keys(map).find((k) => body.includes(k));
+          if (key) { openToolModal(map[key]); sayAndContinue(key + '를 열었습니다.', voiceMode); return; }
+        }
+        const tMatch = body.match(/(\d+)\s*(분|초|시간)\s*타이머/);
+        if (tMatch) {
+          const n = Number(tMatch[1]);
+          startTimerSeconds(tMatch[2] === '초' ? n : tMatch[2] === '시간' ? n * 3600 : n * 60);
+          sayAndContinue(`${n}${tMatch[2]} 타이머를 시작합니다.`, voiceMode); return;
+        }
+
+        // 일반 대화/질문/사진 질문 -> 보내기 버튼 없이 바로 Gemini API로 전송 후 자막+음성 응답
+        setSubtitle('think', '답변을 생각 중입니다...', '나: ' + body + (pendingImages.length ? ` (사진 ${pendingImages.length}장)` : ''));
+        await sendAiMessage(body, voiceMode, true);
+      }
+
+      /* ================= 채팅 렌더링 & 전송 ================= */
       function renderAiChat() {
         const log = $('ai-chat-log'), ch = getActiveChannel(), msgs = ch.messages;
         const modeLabel = Jarvis.settings.get().theme === 'friday' ? 'F.R.I.D.A.Y.' : 'J.A.R.V.I.S.';
         if (!msgs.length && !aiBusy) {
-          log.innerHTML = `<div class="empty"><strong># ${Jarvis.ui.escapeHtml(ch.name)}</strong> 채널이 준비되었습니다.<br>상단 <strong>[+ 채널]</strong>로 주제별 채널을 만들어 전환할 수 있으며, 이미 보낸 미변경 파일은 다시 보내지 않습니다.</div>`;
+          log.innerHTML = `<div class="empty"><strong># ${Jarvis.ui.escapeHtml(ch.name)}</strong> 채널이 준비되었습니다.<br>사진(<strong>📷 · Ctrl+V · 드래그</strong>)을 첨부하거나 <strong>🎙</strong>를 눌러 버튼 없이 말로 대화해 보세요.</div>`;
           return;
         }
         log.innerHTML = msgs.map((m, i) => {
           if (m.role === 'user') {
+            const imgs = (Array.isArray(m.images) && m.images.length)
+              ? '<div class="ai-msg-imgs">' + m.images.map((thumb, idx) =>
+                  `<img class="ai-msg-img" src="${thumb}" alt="첨부 사진" data-msg-idx="${i}" data-img-idx="${idx}" />`
+                ).join('') + '</div>'
+              : '';
             const dTag = m.deltaNote ? `<span class="ai-delta-tag">${Jarvis.ui.escapeHtml(m.deltaNote)}</span>` : '';
-            return `<div class="ai-msg user"><div class="ai-msg-meta"><span>YOU</span></div><div>${Jarvis.ui.escapeHtml(m.text).replace(/\n/g, '<br>')}</div>${dTag}</div>`;
+            return `<div class="ai-msg user"><div class="ai-msg-meta"><span>YOU</span></div>${imgs}<div>${Jarvis.ui.escapeHtml(m.text).replace(/\n/g, '<br>')}</div>${dTag}</div>`;
           }
           if (m.error) return `<div class="ai-msg error"><div class="ai-msg-meta"><span>ERROR</span></div><div>${Jarvis.ui.escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
           let actsHtml = '';
@@ -1592,20 +2046,36 @@
         $('gemini-modal').classList.add('open');
         if (initialQuestion) {
           $('ai-input').value = initialQuestion;
-          if (autoSend && getAiCfgLocal().key) { await sendAiMessage(initialQuestion, voiceModeOverride); return; }
+          if (autoSend && getAiCfgLocal().key) { await sendAiMessage(initialQuestion, voiceModeOverride, false); return; }
         }
         $('ai-input').focus();
       }
 
-      async function sendAiMessage(overrideText, voiceModeOverride) {
+      async function sendAiMessage(overrideText, voiceModeOverride, fromVoiceDialog) {
         const cfg = getAiCfgLocal();
-        const text = String(overrideText != null ? overrideText : $('ai-input').value).trim();
+        const rawText = String(overrideText != null ? overrideText : $('ai-input').value).trim();
+        const attached = pendingImages.slice();
+        const text = rawText || (attached.length ? '이 사진을 분석하고 필요한 내용이 있으면 알려줘.' : '');
         if (!text || aiBusy) return;
-        if (!cfg.key) { $('ai-input').value = text; $('ai-nokey-bar').classList.add('show'); return Jarvis.ui.toast('먼저 Gemini API 키를 등록해 주세요.', 'warn', 3500); }
-        if (!navigator.onLine) return Jarvis.ui.toast('오프라인 상태에서는 AI 채팅을 사용할 수 없습니다.', 'error');
+
+        if (!cfg.key) {
+          if (!fromVoiceDialog) { $('ai-input').value = rawText; $('ai-nokey-bar').classList.add('show'); $('gemini-modal').classList.add('open'); }
+          else {
+            micPausedForTts = true;
+            speakWithSubtitles('제미나이 API 키가 아직 등록되지 않았습니다. 설정에서 키를 입력해 주세요.', voiceModeOverride, () => { micPausedForTts = false; stopVoiceDialog(); }, true);
+          }
+          return Jarvis.ui.toast('먼저 Gemini API 키를 등록해 주세요.', 'warn', 3500);
+        }
+        if (!navigator.onLine) {
+          if (fromVoiceDialog) speakWithSubtitles('오프라인 상태라 AI에 연결할 수 없습니다.', voiceModeOverride, () => scheduleNextListen(400), true);
+          return Jarvis.ui.toast('오프라인 상태에서는 AI 채팅을 사용할 수 없습니다.', 'error');
+        }
 
         const targetCh = getActiveChannel();
-        $('ai-input').value = ''; aiBusy = true; $('ai-send').disabled = true;
+        if (overrideText == null) $('ai-input').value = '';
+        pendingImages = [];
+        renderPendingImages();
+        aiBusy = true; $('ai-send').disabled = true;
 
         const validBefore = targetCh.messages.filter((m) => !m.error);
         const windowBefore = validBefore.slice(-(MAX_API_MSGS - 1));
@@ -1622,22 +2092,37 @@
           delta.ctxBlock = `[직전 턴 작업 실행 결과]\n${prevActionNote}`;
         }
 
+        const msgId = 'm_' + Date.now();
+        if (attached.length) {
+          sessionImageMap[msgId] = attached.map((im) => ({ mimeType: im.mimeType, data: im.sendData, fullUrl: im.fullUrl }));
+        }
+        const imgTag = attached.length ? `사진 ${attached.length}장` : '';
+        const mergedDeltaNote = [imgTag, delta.deltaNote].filter(Boolean).join(' · ');
+
         targetCh.messages.push({
-          id: 'm_' + Date.now(), role: 'user', text,
+          id: msgId, role: 'user', text,
+          images: attached.map((im) => im.thumbUrl),
           ctxBlock: delta.ctxBlock, sentMap: delta.sentMap,
-          deletedKeys: delta.deletedKeys, deltaNote: delta.deltaNote, ts: Date.now()
+          deletedKeys: delta.deletedKeys, deltaNote: mergedDeltaNote, ts: Date.now()
         });
         targetCh.updatedAt = Date.now();
         renderChannelBar(); renderAiChat();
 
+        let replyForSpeech = '';
+        let replyError = false;
+        const isFri = (voiceModeOverride || Jarvis.settings.get().theme) === 'friday';
+        const voiceMode = voiceModeOverride || Jarvis.settings.get().theme;
+
         try {
-          const isFri = (voiceModeOverride || Jarvis.settings.get().theme) === 'friday';
           const windowNow = targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
           const model = (cfg.model || 'gemini-2.5-flash').trim().replace(/^models\//, '');
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
           const res = await fetch(url, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name) }] }, contents: buildGeminiContents(windowNow) })
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name, Boolean(fromVoiceDialog)) }] },
+              contents: buildGeminiContents(windowNow)
+            })
           });
           const data = await res.json().catch(() => null);
           if (!res.ok) {
@@ -1663,14 +2148,26 @@
           targetCh.messages.push({ id: 'm_' + (Date.now() + 1), role: 'model', text: cleanReply, actionResults, ts: Date.now() });
           targetCh.updatedAt = Date.now();
           await persistAiChat();
-
-          if ($('ai-auto-tts').checked || voiceModeOverride) Jarvis.tts.speak(cleanForTts(cleanReply), voiceModeOverride);
+          replyForSpeech = cleanReply;
         } catch (err) {
+          replyError = true;
           Jarvis.sfx.error();
-          targetCh.messages.push({ id: 'm_err_' + Date.now(), role: 'model', error: true, text: err.message || String(err), ts: Date.now() });
+          replyForSpeech = err.message || String(err);
+          targetCh.messages.push({ id: 'm_err_' + Date.now(), role: 'model', error: true, text: replyForSpeech, ts: Date.now() });
         } finally {
           aiBusy = false; $('ai-send').disabled = false;
           renderChannelBar(); renderAiChat();
+        }
+
+        if (fromVoiceDialog && voiceDialogActive) {
+          micPausedForTts = true;
+          const spokenOut = replyError ? '오류가 발생했습니다. 화면을 확인해 주세요.' : replyForSpeech;
+          speakWithSubtitles(spokenOut, voiceMode, () => {
+            micPausedForTts = false;
+            scheduleNextListen(320);
+          }, true);
+        } else if (!replyError && ($('ai-auto-tts').checked || voiceModeOverride)) {
+          speakWithSubtitles(replyForSpeech, voiceMode, null, false);
         }
       }
 
@@ -1855,6 +2352,7 @@
         if (lower === 'ascii' || lower === '아스키') { openToolModal('ascii'); $('cmd-input').value = ''; return; }
         if (lower === 'stats' || lower === '통계') { openToolModal('stats'); $('cmd-input').value = ''; return; }
         if (lower === 'sync' || lower === '동기화') { syncAll(); $('cmd-input').value = ''; return; }
+        if (lower === 'voice' || lower === '음성') { startVoiceDialog(); $('cmd-input').value = ''; return; }
         if (lower === 'api' || lower === 'api설명서' || lower === 'api가이드') { $('api-guide-modal').classList.add('open'); $('cmd-input').value = ''; return; }
         if (lower === 'friday' || lower === '프라이데이') { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); $('cmd-input').value = ''; return; }
         if (lower === 'jarvis' || lower === '자비스') { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); $('cmd-input').value = ''; return; }
@@ -1881,46 +2379,6 @@
         const hits = buildSearchList(clean);
         if (hits.length) { hits[0].action(); return; }
         $('cmd-input').value = ''; openAiChat(clean, true);
-      }
-
-      /* ================= 음성 인식 ================= */
-      function toggleVoice() {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return Jarvis.ui.toast('이 브라우저는 음성 인식을 지원하지 않습니다.', 'warn');
-        if (isListening && recognition) { recognition.stop(); return; }
-        recognition = new SR(); recognition.lang = 'ko-KR'; recognition.interimResults = false; recognition.maxAlternatives = 1;
-        recognition.onstart = () => { isListening = true; Jarvis.sfx.mic(); $('btn-voice').classList.add('listening'); $('voice-banner').classList.add('show'); };
-        recognition.onend = () => { isListening = false; $('btn-voice').classList.remove('listening'); $('voice-banner').classList.remove('show'); };
-        recognition.onerror = (e) => Jarvis.ui.toast('음성 인식 오류: ' + (e.error || '확인 필요'), 'error');
-        recognition.onresult = (e) => handleVoiceCommand(((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim());
-        recognition.start();
-      }
-
-      async function handleVoiceCommand(spoken) {
-        if (!spoken) return;
-        Jarvis.ui.toast(`🎙 "${spoken}"`, 'info', 2800);
-        let voiceMode = Jarvis.settings.get().theme, body = spoken;
-        if (/^(자비스|jarvis)/i.test(spoken)) { voiceMode = 'jarvis'; body = spoken.replace(/^(자비스|jarvis)[,\s]*/i, '').trim(); }
-        else if (/^(프라이데이|friday)/i.test(spoken)) { voiceMode = 'friday'; body = spoken.replace(/^(프라이데이|friday)[,\s]*/i, '').trim(); }
-        if (!body) { Jarvis.tts.speak(voiceMode === 'friday' ? '네, 프라이데이입니다.' : '네, 자비스입니다.', voiceMode); return; }
-        if (/프라이데이\s*모드|프라이데이로/.test(body)) { Jarvis.settings.set({ theme: 'friday' }); applyUiSettings(); Jarvis.tts.speak('프라이데이 모드로 전환했습니다.', 'friday'); return; }
-        if (/자비스\s*모드|자비스로/.test(body)) { Jarvis.settings.set({ theme: 'jarvis' }); applyUiSettings(); Jarvis.tts.speak('자비스 모드로 복귀했습니다.', 'jarvis'); return; }
-        if (/(할\s*일|투두|달력).*(열어|보여)/.test(body)) { Jarvis.tts.speak('할 일과 달력을 엽니다.', voiceMode); location.href = './todo/'; return; }
-        if (/(메모장\s*2|시크릿).*(열어|보여)/.test(body)) { Jarvis.tts.speak('메모장2를 엽니다.', voiceMode); location.href = './secret/'; return; }
-        if (/(메모|시청\s*기록).*(열어|보여)/.test(body)) { Jarvis.tts.speak('메모장을 엽니다.', voiceMode); location.href = './memo/'; return; }
-        if (/(html|실행기|샌드박스).*(열어|보여)/i.test(body)) { Jarvis.tts.speak('HTML 실행기를 엽니다.', voiceMode); location.href = './sandbox/'; return; }
-        if (/(디데이|돌림판|아스키|통계).*(열어|보여)/.test(body)) {
-          const map = { '디데이': 'dday', '돌림판': 'wheel', '아스키': 'ascii', '통계': 'stats' };
-          const key = Object.keys(map).find((k) => body.includes(k));
-          if (key) { openToolModal(map[key]); Jarvis.tts.speak(key + '를 열었습니다.', voiceMode); return; }
-        }
-        const tMatch = body.match(/(\d+)\s*(분|초|시간)\s*타이머/);
-        if (tMatch) {
-          const n = Number(tMatch[1]);
-          startTimerSeconds(tMatch[2] === '초' ? n : tMatch[2] === '시간' ? n * 3600 : n * 60);
-          Jarvis.tts.speak(`${n}${tMatch[2]} 타이머를 시작합니다.`, voiceMode); return;
-        }
-        openAiChat(body, true, voiceMode);
       }
 
       /* ================= 통계 / 눈금 / 시계 / 타이머 ================= */
@@ -2160,7 +2618,67 @@
           if (hit) { $('cmd-results').classList.remove('open'); hit.action(); }
         });
 
-        $('btn-voice').addEventListener('click', toggleVoice);
+        // 핸즈프리 음성 대화 트리거 & 자막 바 컨트롤
+        $('btn-voice').addEventListener('click', toggleVoiceDialog);
+        $('ai-btn-voice').addEventListener('click', toggleVoiceDialog);
+        $('vs-btn-stop').addEventListener('click', stopVoiceDialog);
+        $('vs-btn-img').addEventListener('click', () => $('ai-img-file').click());
+        $('vs-btn-chat').addEventListener('click', () => openAiChat('', false));
+        $('vs-btn-listen').addEventListener('click', () => {
+          if (!voiceDialogActive) { startVoiceDialog(); return; }
+          stopCurrentSpeech();
+          micPausedForTts = false;
+          emptySilenceCount = 0;
+          if (!isListening && !aiBusy) startSingleListenTurn();
+        });
+
+        // 사진 첨부 (파일 선택 / 붙여넣기 / 드래그앤드롭)
+        $('ai-btn-img').addEventListener('click', () => $('ai-img-file').click());
+        $('ai-img-file').addEventListener('change', (e) => {
+          addImageFiles(e.target.files);
+          e.target.value = '';
+        });
+        $('ai-img-preview').addEventListener('click', (e) => {
+          const rm = e.target.closest('[data-rm-img]');
+          if (rm) {
+            pendingImages = pendingImages.filter((im) => im.id !== rm.dataset.rmImg);
+            renderPendingImages();
+            return;
+          }
+          const zm = e.target.closest('[data-zoom-pending]');
+          if (zm) {
+            const found = pendingImages.find((im) => im.id === zm.dataset.zoomPending);
+            if (found) openImageLightbox(found.fullUrl);
+          }
+        });
+        $('ai-input').addEventListener('paste', (e) => {
+          const items = (e.clipboardData && e.clipboardData.items) || [];
+          const imgs = [];
+          for (const it of items) {
+            if (it.kind === 'file' && /^image\//i.test(it.type)) {
+              const f = it.getAsFile();
+              if (f) imgs.push(f);
+            }
+          }
+          if (imgs.length) { e.preventDefault(); addImageFiles(imgs); }
+        });
+        const gmModal = $('gemini-modal');
+        gmModal.addEventListener('dragover', (e) => {
+          if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+            e.preventDefault(); gmModal.classList.add('drag-over');
+          }
+        });
+        gmModal.addEventListener('dragleave', (e) => {
+          if (e.target === gmModal) gmModal.classList.remove('drag-over');
+        });
+        gmModal.addEventListener('drop', (e) => {
+          gmModal.classList.remove('drag-over');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            e.preventDefault();
+            addImageFiles(e.dataTransfer.files);
+          }
+        });
+
         $('btn-gemini-top').addEventListener('click', () => openAiChat('', false));
         $('btn-gemini-dock').addEventListener('click', () => openAiChat('', false));
         $('btn-settings').addEventListener('click', () => { updateStatusChips(); syncAiUiState(); $('settings-modal').classList.add('open'); });
@@ -2189,7 +2707,7 @@
           $('api-guide-modal').classList.remove('open'); syncAiUiState(); $('settings-modal').classList.add('open'); $('set-api-key').focus();
         });
 
-        // 채팅 채널 바 이벤트
+        // 채팅 채널 바
         $('ai-channel-list').addEventListener('click', (e) => {
           const tab = e.target.closest('[data-ch-id]');
           if (tab) switchChannel(tab.dataset.chId);
@@ -2212,7 +2730,7 @@
           const ch = getActiveChannel();
           if (ch.messages.length && !confirm(`'# ${ch.name}' 채널의 대화만 비우고 새로 시작할까요?`)) return;
           ch.messages = []; ch.updatedAt = Date.now(); forceResendAll = false;
-          Jarvis.tts.stop(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
+          stopCurrentSpeech(); renderChannelBar(); renderAiChat(); updateChannelDeltaPreview();
           await persistAiChat();
         });
         $('ai-auto-tts').addEventListener('change', (e) => saveAiCfgToRepo({ autoTts: e.target.checked }));
@@ -2229,10 +2747,18 @@
           if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAiMessage(); }
         });
         $('ai-chat-log').addEventListener('click', async (e) => {
+          const imgEl = e.target.closest('.ai-msg-img');
+          if (imgEl) {
+            const msg = getActiveChannel().messages[Number(imgEl.dataset.msgIdx)];
+            const idx = Number(imgEl.dataset.imgIdx);
+            const full = msg && sessionImageMap[msg.id] && sessionImageMap[msg.id][idx] && sessionImageMap[msg.id][idx].fullUrl;
+            openImageLightbox(full || imgEl.src);
+            return;
+          }
           const tBtn = e.target.closest('[data-tts-idx]');
           if (tBtn) {
             const msg = getActiveChannel().messages[Number(tBtn.dataset.ttsIdx)];
-            if (msg && msg.text) Jarvis.tts.speak(cleanForTts(msg.text));
+            if (msg && msg.text) speakWithSubtitles(msg.text, null, null, voiceDialogActive);
             return;
           }
           const pBtn = e.target.closest('[data-preview-html]');
@@ -2373,9 +2899,19 @@
             }
             return;
           }
+          if (e.key === 'Escape') {
+            if ($('img-view-modal').classList.contains('open')) { $('img-view-modal').classList.remove('open'); return; }
+            if ($('html-preview-modal').classList.contains('open')) { $('html-preview-modal').classList.remove('open'); return; }
+            if ($('api-guide-modal').classList.contains('open')) { $('api-guide-modal').classList.remove('open'); return; }
+            if ($('settings-modal').classList.contains('open')) { $('settings-modal').classList.remove('open'); return; }
+            if ($('trash-modal').classList.contains('open')) { $('trash-modal').classList.remove('open'); return; }
+            if ($('tool-modal').classList.contains('open')) { closeToolModal(); return; }
+            if ($('gemini-modal').classList.contains('open')) { $('gemini-modal').classList.remove('open'); return; }
+            if (voiceDialogActive) { stopVoiceDialog(); return; }
+          }
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmd-input').focus(); $('cmd-input').select(); return; }
           if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-          if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === Jarvis.settings.get().voiceKey) { e.preventDefault(); toggleVoice(); }
+          if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === Jarvis.settings.get().voiceKey) { e.preventDefault(); toggleVoiceDialog(); }
         });
       }
 
