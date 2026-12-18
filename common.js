@@ -2,7 +2,8 @@
  * J.A.R.V.I.S. Core Engine (common.js // 자비스.alpha)
  * 위치: 레포 최상단 /common.js
  * 포함: 인증/로컬모드, GitHub CRUD+오프라인캐시+SHA충돌방지, 프라이데이 전면 UI,
- *       전 페이지 공통 AI 음성 오브·심플 자막 바(옆 사진 표시)·델타전송·멀티채널·HTML수정
+ *       전 페이지 공통 AI 음성 오브·심플 자막 바(옆 사진 표시)·델타전송·멀티채널·HTML수정,
+ *       구글 TTS 우선 선택 및 자비스(남성)/프라이데이(여성) 톤 분리
  * 주의: 맨 앞/뒤에 <script> 태그 없이 순수 JS만 저장할 것
  */
 (function (global) {
@@ -390,7 +391,7 @@
   };
 
   /* =========================================================
-   * 3. 전자음 효과음 (Web Audio API) & 남/여 TTS
+   * 3. 전자음 효과음 (Web Audio API) & 구글 TTS 남/여 톤 분리
    * ========================================================= */
   let audioCtxCache = null;
   function getAudioCtx() {
@@ -455,12 +456,28 @@
 
   function pickKoreanVoice(mode) {
     if (!('speechSynthesis' in window)) return null;
-    const koVoices = (window.speechSynthesis.getVoices() || []).filter((v) => /ko/i.test(v.lang));
+    const voices = window.speechSynthesis.getVoices() || [];
+    const koVoices = voices.filter((v) => /ko/i.test(v.lang));
     if (!koVoices.length) return null;
+
+    const googleKo = koVoices.filter((v) => /google/i.test(v.name));
+    const pool = googleKo.length ? googleKo : koVoices;
+
     if (mode === 'friday') {
-      return koVoices.find((v) => /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(v.name)) || koVoices[0];
+      return pool.find((v) => /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(v.name)) || pool[0];
     }
-    return koVoices.find((v) => /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(v.name)) || koVoices[0];
+    return pool.find((v) => /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(v.name)) || pool[0];
+  }
+
+  function applyVoiceTuning(utter, mode, picked) {
+    if (picked) utter.voice = picked;
+    if (mode === 'friday') {
+      utter.pitch = picked && /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(picked.name) ? 1.06 : 1.18;
+      utter.rate = 1.05;
+    } else {
+      utter.pitch = picked && /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(picked.name) ? 0.96 : 0.72;
+      utter.rate = 1.0;
+    }
   }
 
   const tts = {
@@ -472,14 +489,7 @@
         utter.lang = 'ko-KR';
         const mode = modeOverride || settings.get().theme;
         const picked = pickKoreanVoice(mode);
-        if (picked) utter.voice = picked;
-        if (mode === 'friday') {
-          utter.pitch = picked && /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(picked.name) ? 1.05 : 1.15;
-          utter.rate = 1.04;
-        } else {
-          utter.pitch = picked && /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(picked.name) ? 0.96 : 0.84;
-          utter.rate = 1.02;
-        }
+        applyVoiceTuning(utter, mode, picked);
         window.speechSynthesis.speak(utter);
       } catch (_) {}
     },
@@ -963,7 +973,6 @@
   let lastHtmlAction = null;
   const sessionImageMap = {};
 
-  // 음성 상태 ('idle' | 'listen' | 'user-speak' | 'think' | 'ai-speak')
   let voiceState = 'idle', voiceModeNow = 'jarvis', voiceDialogActive = false;
   let recognition = null, isListening = false, micPausedForTts = false, manualVoiceStop = false;
   let emptySilenceCount = 0, voiceRestartTimer = null, speakRunId = 0, userSpeakDecayTimer = null;
@@ -1165,7 +1174,6 @@
     const hasDock = Boolean(document.querySelector('.bottom-dock'));
     document.body.classList.toggle('jg-has-dock', hasDock);
 
-    // 1. 플로팅 음성 오브 (모든 페이지 · 모든 모달 위)
     const orb = document.createElement('button');
     orb.type = 'button';
     orb.id = 'jarvis-global-orb';
@@ -1174,7 +1182,6 @@
     orb.innerHTML = '<span class="jg-orb-ico">🎙</span>';
     document.body.appendChild(orb);
 
-    // 2. 심플 하단 자막 바 (화면 안 가림 · 옆에 사진 표시)
     const sub = document.createElement('div');
     sub.id = 'jarvis-global-sub';
     sub.setAttribute('data-vstate', 'idle');
@@ -1206,7 +1213,6 @@
     ].join('\n');
     document.body.appendChild(sub);
 
-    // 3. 공용 사진 파일 인풋
     const fileIn = document.createElement('input');
     fileIn.type = 'file';
     fileIn.id = 'jg-file-input';
@@ -1215,21 +1221,18 @@
     fileIn.style.display = 'none';
     document.body.appendChild(fileIn);
 
-    // 4. 공용 사진 확대 라이트박스
     const lb = document.createElement('div');
     lb.id = 'jg-lightbox';
     lb.className = 'jg-modal-bg';
     lb.innerHTML = '<div class="jg-modal-card"><div class="jg-modal-head"><span>🖼 첨부 사진</span><button type="button" class="jg-ico-btn" id="jg-lb-close">✕</button></div><img id="jg-lightbox-img" alt="첨부 사진" /></div>';
     document.body.appendChild(lb);
 
-    // 5. 공용 HTML 미리보기 모달
     const hp = document.createElement('div');
     hp.id = 'jg-hp-modal';
     hp.className = 'jg-modal-bg';
     hp.innerHTML = '<div class="jg-modal-card"><div class="jg-modal-head"><span id="jg-hp-title">👁 HTML 미리보기</span><div style="display:flex;gap:5px;"><button type="button" class="jg-ico-btn" id="jg-hp-newtab" style="width:auto;padding:0 8px;font-size:11px;">↗ 새 탭</button><button type="button" class="jg-ico-btn" id="jg-hp-close">✕</button></div></div><iframe id="jg-hp-frame" title="HTML Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe></div>';
     document.body.appendChild(hp);
 
-    // 이벤트 연결
     orb.addEventListener('click', () => ai.toggleVoice());
     document.getElementById('jg-btn-img').addEventListener('click', () => fileIn.click());
     document.getElementById('jg-btn-kbd').addEventListener('click', () => {
@@ -1293,7 +1296,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
 
-    // 드래그 앤 드롭을 자막 바 위로 바로 받기
     sub.addEventListener('dragover', (e) => {
       if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
     });
@@ -1420,14 +1422,7 @@
         const utter = new SpeechSynthesisUtterance(chunk);
         utter.lang = 'ko-KR';
         const voice = pickKoreanVoice(mode);
-        if (voice) utter.voice = voice;
-        if (mode === 'friday') {
-          utter.pitch = voice && /female|woman|sunhi|yuna|sora|heami|지민|유나|선희|여성/i.test(voice.name) ? 1.05 : 1.15;
-          utter.rate = 1.04;
-        } else {
-          utter.pitch = voice && /male|man|injoon|hyunsu|minho|bongjin|인준|현수|남성/i.test(voice.name) ? 0.96 : 0.84;
-          utter.rate = 1.02;
-        }
+        applyVoiceTuning(utter, mode, voice);
         let settled = false;
         const safeTimer = setTimeout(() => { if (!settled) { settled = true; nextSentence(); } }, Math.max(3500, chunk.length * 260));
         utter.onend = () => { if (!settled) { settled = true; clearTimeout(safeTimer); nextSentence(); } };
