@@ -4,7 +4,7 @@
  * 포함: 인증/로컬모드, GitHub CRUD+오프라인캐시+SHA충돌방지, 프라이데이 전면 UI,
  *       전 페이지 공통 AI 음성 오브·심플 자막 바(옆 사진 표시)·델타전송·멀티채널·HTML수정,
  *       구글 TTS 우선 선택 및 자비스(남성)/프라이데이(여성) 톤 분리,
- *       Gemini API x-goog-api-key 헤더 인증 및 상세 오류 출력
+ *       Gemini API 안전 URL 조합 · x-goog-api-key 헤더 인증 · 실제 URL 오류 진단
  * 주의: 맨 앞/뒤에 <script> 태그 없이 순수 JS만 저장할 것
  */
 (function (global) {
@@ -28,6 +28,7 @@
   const AI_CHAT_LEGACY_KEY = 'jarvis_ai_chat_v2';
   const AI_CHAT_PATH = 'ai_chat.json';
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+  const GEMINI_BASE = ['https:', '', 'generativelanguage.googleapis.com', 'v1beta', 'models'].join('/');
   const MAX_API_MSGS = 30;
   const MAX_STORED_MSGS_PER_CH = 30;
   const MAX_FILE_CHARS = 42000;
@@ -1884,16 +1885,18 @@
     async loadModels(keyOverride) {
       const key = cleanToken(keyOverride || getAiCfg().key || '');
       if (!key) throw new Error('먼저 API 키를 입력해 주세요.');
-      const res = await fetch('[https://generativelanguage.googleapis.com/v1beta/models](https://generativelanguage.googleapis.com/v1beta/models)', {
+      const url = GEMINI_BASE;
+      const res = await fetch(url, {
         method: 'GET',
-        headers: { 'x-goog-api-key': key }
+        headers: { 'x-goog-api-key': key },
+        cache: 'no-store'
       });
       const rawText = await res.text();
       let data = null;
       try { data = JSON.parse(rawText); } catch (_) {}
       if (!res.ok) {
         const msg = (data && data.error && data.error.message) || rawText.slice(0, 120) || `HTTP ${res.status}`;
-        throw new Error(`HTTP ${res.status}: ${msg}`);
+        throw new Error(`HTTP ${res.status} | URL: ${res.url || url} | ${msg}`);
       }
       const models = (data && Array.isArray(data.models) ? data.models : [])
         .filter((m) => m.name && /gemini/i.test(m.name) && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
@@ -2058,13 +2061,14 @@
         const isFri = voiceMode === 'friday';
         const windowNow = targetCh.messages.filter((m) => !m.error).slice(-MAX_API_MSGS);
         const model = cleanModel(cfg.model);
-        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent`;
+        const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
         const res = await fetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey
           },
+          cache: 'no-store',
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: buildSystemPrompt(isFri, targetCh.name, showSub || fromVoice) }] },
             contents: buildGeminiContents(windowNow)
@@ -2075,7 +2079,7 @@
         try { data = JSON.parse(rawText); } catch (_) {}
         if (!res.ok) {
           const detail = (data && data.error && data.error.message) || rawText.slice(0, 140) || `HTTP ${res.status}`;
-          throw new Error(`HTTP ${res.status} (${model}): ${detail}`);
+          throw new Error(`HTTP ${res.status} (${model}) | URL: ${res.url || url} | ${detail}`);
         }
         const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
         const rawReply = Array.isArray(parts) ? parts.filter((p) => p && !p.thought && p.text).map((p) => p.text).join('\n').trim() : '';
